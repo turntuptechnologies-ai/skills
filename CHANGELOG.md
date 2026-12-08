@@ -2,6 +2,12 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.12.1] - 2026-12-08
+
+### Changed
+
+- `ui-desmell` — 補足節に、参考にした gist（birep 氏「LLM UI Smells & How to Avoid Them」）の出典を追加 (#126)
+
 ## [0.12.0] - 2026-12-08
 
 画面のデザインから「AI が作った感じ」を抜き、デザイン案を Artifacts で見せてから反映する Skill を追加した。
