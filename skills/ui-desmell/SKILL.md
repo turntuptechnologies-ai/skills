@@ -76,3 +76,4 @@ LLM が作る UI には、目的のない装飾や定番の配色が出やすい
 
 - 社名・内部 URL・認証情報などの固有情報は扱わない。
 - デザインシステムをこれから作る場合や、画面の解説動画を作る場合は、それぞれ別に依頼する（動画は `repo-explainer-video`）。
+- 「におい」の考え方と判定の軸は、birep 氏の gist「[LLM UI Smells & How to Avoid Them](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb#file-llm_ui_smells-md)」を参考にした（ライセンスの記載が無いため、文章は流用せず要点を書き直している）。
