@@ -68,6 +68,7 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 | 提出 | `pr-babysit` | PR の CI を監視し、失敗を修正して green になるまで面倒を見る |
 | ドキュメント | `write-readme` | README を実証済み構成で整備 |
 | ドキュメント | `repo-explainer-video` | リポジトリの種類（UI アプリ / 研究論文 / ライブラリ）に合った解説動画を、長さ・対象者を相談しながら作る |
+| デザイン | `ui-desmell` | 画面の「AI が作った感じ」を機械検出と文脈の判定で洗い出し、改善前後を比べられるデザイン案を Artifacts で見せてから反映する（新規画面のデザインも） |
 | 保守 | `dependency-update` | changelog・breaking 確認つきで依存を安全に更新（選定は `library-eval`） |
 | 保守 | `release` | semver 判定・CHANGELOG・タグ・GitHub Release を一貫実行 |
 | 調査 | `literature-review` | 論文・先行研究を引用付きでレビュー（arXiv/Semantic Scholar 等） |
