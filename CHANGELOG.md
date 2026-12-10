@@ -2,6 +2,16 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.13.0] - 2026-12-10
+
+Anthropic の記事「Unhobbling agent harnesses」を参考に、`run-agent-team` を「委任は割に合うときだけ・検証は最後の 1 回」に組み直した。
+
+### Changed
+
+- `run-agent-team` — 固定の 5 役（architect → reviewer → developer → tester → documenter）の順路と委任の強制をやめ、既定は lead が各 Skill を使って進める。サブエージェント・Agent Teams は「委任が割に合うとき」（並行できる独立作業 / 大量に読む作業 / 実装に関わっていない目での確認 / ユーザーの指定）だけ立て、仕事は必要な文脈で分ける。途中の段階ごとのレビューをやめ、完了条件に照らした最終チェックにまとめた（コードレビューの観点もここへ）。設計は判断を含む変更だけ書く。委任の依頼と最終チェックの報告に作業環境の問題を加えた (#129)
+- 検証の段階を「なし / 敵対的検証 / 形式検証 / 敵対的検証＋形式検証」の 4 択にした（「標準」「形式検証つき」から改名し、形式検証だけの選択肢を追加）。`create-issue` の「検証」欄も同じ 4 択 (#129)
+- `adversarial-verify` / `doc-sync` / `new-project-init` — `run-agent-team` の役割名の変更に参照を合わせた (#129)
+
 ## [0.12.1] - 2026-12-08
 
 ### Changed
