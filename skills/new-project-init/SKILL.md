@@ -14,7 +14,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 2. **CLAUDE.md を作る** — 同梱の [`CLAUDE.template.md`](CLAUDE.template.md) をコピーし、`{{ }}` プレースホルダを埋める。
    - 当てはまらないセクション（DB なし等）は削除してよい。
    - フェーズは新規なら通常 **PROTOTYPE**。
-   - Agent Teams で進める方針なら、チーム体制・作業方式のセクションを追記する。
+   - Issue の進め方（委任の方針・最終チェック）を決めたら、そのセクションを追記する（`run-agent-team`）。
 
 3. **基本ファイルを用意する**
    - `.gitignore`（言語に合わせる。生成物・`.env`・`node_modules` 等を除外）
