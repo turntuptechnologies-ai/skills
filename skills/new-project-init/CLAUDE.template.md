@@ -64,4 +64,4 @@ permissive ライセンス（MIT / Apache-2.0 / BSD / ISC 等）のみを使い�
 
 - Issue・PR・コミット等の自然言語はすべて {{ 言語 }} で記述する。
 
-<!-- Agent Teams で進める場合は、ロール編成と進め方（`run-agent-team` Skill）をここに追記する。 -->
+<!-- Issue の進め方（委任の方針・最終チェック。`run-agent-team` Skill）を決めたら、ここに追記する。 -->

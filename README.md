@@ -48,7 +48,7 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 
 | 分類 | Skill | 用途 |
 |---|---|---|
-| 進行 | `run-agent-team` | Issue を Agent Teams で進める（architect→reviewer→developer→tester→documenter）。TeamCreate 不可時は Subagents で代替 |
+| 進行 | `run-agent-team` | Issue を lead が完了まで進める。サブエージェント・Agent Teams は割に合うときだけ立て、最後に実装非関与の目で完了条件に照らした最終チェック |
 | 進行 | `handoff` | セッションの作業状態を引き継ぎ書に保存・復元（新しいセッション開始・`/clear`・`/compact` 後は同梱 hook が自動注入） |
 | 進行 | `create-issue` | 背景/提案/受け入れ条件の定型で Issue を起票（Issue → PR フローの入口） |
 | 進行 | `debug-root-cause` | 再現→切り分け→根本原因→回帰テストの順でバグを修正（対症療法で終わらせない） |
@@ -63,7 +63,7 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 | 品質ゲート | `doc-sync` | ドキュメントの実装乖離を点検・修正 |
 | 品質ゲート | `skill-lint` | SKILL.md をチェックリストで点検し、指摘は反証（敵対的検証）を経て確定（Skill 追加 PR の前に） |
 | 品質ゲート | `formal-verify` | 約束を性質として書き、モデル検査（範囲内の全実行順）かプロパティベーステスト（大量の生成入力）で検証（わざと壊した版での検出確認つき） |
-| 品質ゲート | `adversarial-verify` | レビュー指摘の候補に反証を試み、生き残った指摘だけを確定（`skill-lint` / reviewer の検証フェーズ） |
+| 品質ゲート | `adversarial-verify` | レビュー指摘の候補に反証を試み、生き残った指摘だけを確定（`skill-lint` / `run-agent-team` の最終チェックの検証フェーズ） |
 | 提出 | `create-pr` | Conventional Commits タイトルで PR 作成 |
 | 提出 | `pr-babysit` | PR の CI を監視し、失敗を修正して green になるまで面倒を見る |
 | ドキュメント | `write-readme` | README を実証済み構成で整備 |
