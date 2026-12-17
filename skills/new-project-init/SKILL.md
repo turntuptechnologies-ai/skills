@@ -35,7 +35,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.json` にマージする（`permissions` と `hooks` の配列には要素を足す）。中身は、main への直接 push を止める PreToolUse hook、終えようとするたびに `scripts/check.sh` を走らせて失敗なら差し戻す Stop hook、deny / ask のルール。
    - deny は `sudo` と、仕組みそのもの（`.claude/settings.json`・`.claude/settings.local.json`・`.claude/hooks/`）の書き換えを止める。Claude 自身が書き換えて抜け道を作れないようにするためで、設定を変えたいときは人が手で編集する。ask は依頼されて行うこともある操作（force push・`git reset --hard`・CI 設定・受け入れテスト・`scripts/check.sh` の編集）で、毎回確認を求める。
    - PreToolUse hook の判定はコマンドに直接書いてあり、外部スクリプトを呼ばない。`$CLAUDE_PROJECT_DIR/...` で外部スクリプトを呼ぶと、親ディレクトリで起動してから移動したセッションでは見つからず、ガードが黙って外れるため。Stop hook は `$CLAUDE_PROJECT_DIR/scripts/check.sh` を呼ぶので、プロジェクトのルートで起動したセッションでだけ効く（ルート以外で起動すると何もしない。今いる別のリポジトリのスクリプトは実行しない）。
-   - deny ルールと hook はコマンドの文字列で照合するので、書き方を変えれば素通りしうる。最終的な保証は GitHub のブランチ保護と CI。
+   - deny ルールと hook はコマンドの文字列で照合するので、書き方を変えれば素通りしうる。設定ファイルへの deny も、止めるのは Edit ツールでの書き換えで、`sed -i`・`cp`・スクリプトでの書き換えは止めない（うっかりの書き換えを防ぐもので、抜け道を探す相手は止められない）。最終的な保証は GitHub のブランチ保護と CI。
    - **既存のプロジェクトに仕組みだけ入れる場合**は、この手順 5 だけを使う。既存の `.claude/settings.json` は上書きせず、`permissions` と `hooks` の配列に要素を足す形でマージし、同じ役割の hook が既にあれば重ねずにどちらかに寄せる。既存の CI やチェックのコマンドがあれば、`scripts/check.sh` からそれを呼ぶ形にして入口を 1 つにする（CI と Stop hook と手元で同じチェックを走らせるため）。`scripts/check.sh` が今のコードで通ることを確かめてから設定ファイルにマージする（通らないまま Stop hook を入れると、毎回差し戻されて作業が進まないため）。
 
 6. **Git/GitHub をセットアップする**
