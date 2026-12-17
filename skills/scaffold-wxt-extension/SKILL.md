@@ -13,7 +13,7 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
 - フレームワーク: **WXT** + **React 19**（`@wxt-dev/module-react`）
 - スタイル: **Tailwind CSS v4**（`@tailwindcss/vite`）
 - テスト: **Vitest**（`jsdom`）
-- 型チェック: `tsc --noEmit`
+- lint/format: **Biome**、型チェック: `tsc --noEmit`
 - アイコン: `@wxt-dev/auto-icons`（任意）
 
 ## 手順
@@ -29,9 +29,16 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
    pnpm add tailwindcss @tailwindcss/vite
    ```
    `wxt.config.ts` の vite plugins に `tailwindcss()` を足し、エントリ CSS に `@import "tailwindcss";` を書く。
-3. **Vitest を追加**
+3. **Vitest と Biome を追加**
    ```bash
-   pnpm add -D vitest jsdom
+   pnpm add -D vitest jsdom @biomejs/biome
+   ```
+   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.json` まで書き換えるため）。
+   ```json
+   {
+     "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+     "files": { "includes": ["**", "!.claude", "!**/*.md"] }
+   }
    ```
 4. **package.json の scripts を揃える**
    ```jsonc
@@ -43,6 +50,8 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
      "zip": "wxt zip",
      "compile": "tsc --noEmit",
      "test": "vitest run",
+     "lint": "biome check .",
+     "format": "biome check --write .",
      "postinstall": "wxt prepare"
    }
    ```
@@ -62,7 +71,13 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
      },
    });
    ```
-6. **動作確認** — `pnpm dev`（Chrome）/ `pnpm dev:firefox`。型・テストは `pre-pr-checks` で確認。
+6. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）
+   ```bash
+   run lint pnpm lint
+   run typecheck pnpm compile
+   run test pnpm test
+   ```
+7. **動作確認** — `pnpm dev`（Chrome）/ `pnpm dev:firefox` で拡張が起動することを確かめる。
 
 ## ルール・コツ
 
@@ -76,7 +91,8 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
 以下を全て満たしたら完了。**満たせない項目があれば、黙って省略せず理由を報告する。**
 
 - [ ] `pnpm install` が通り、`pnpm dev` で拡張が起動する
-- [ ] scripts（dev/build/zip/compile/test/postinstall）が揃っている
+- [ ] scripts（dev/build/zip/compile/test/lint/format/postinstall）が揃っている
+- [ ] `scripts/check.sh` をこの stack のコマンドで埋め、実行して通った（無い場合は同じコマンドを直接実行して通った）
 - [ ] Tailwind が vite plugin + エントリ CSS で有効になっている
 - [ ] manifest の permissions / host_permissions が必要最小限（`<all_urls>` を使っていない）
 - [ ] 機密値をコードに埋め込んでいない

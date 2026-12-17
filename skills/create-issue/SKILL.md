@@ -67,5 +67,4 @@ description: GitHub Issue を起票するとき。「Issue 立てて」「起票
 
 ## 補足
 
-- 社名・内部 URL・認証情報などの固有情報は扱わない。
 - `gh` の認証が無い場合は `gh auth status` を確認し、ユーザーに案内する。

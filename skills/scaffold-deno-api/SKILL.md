@@ -19,25 +19,19 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
 ## 手順
 
 1. **初期化** — 空ディレクトリで `deno init` するか手で `deno.json` を作る。
-2. **`deno.json` の `imports` を定義**（npm/jsr を直接参照）
+2. **依存を入れる** — `deno add` で入れると、その時点の最新安定版が `deno.json` の `imports` に入る（版をここに書かないのは、古い major に固定されるのを防ぐため）。
+   ```bash
+   deno add npm:hono npm:drizzle-orm npm:drizzle-kit npm:postgres npm:zod jsr:@std/assert jsr:@std/testing
+   deno add npm:@hono/zod-openapi npm:@hono/swagger-ui   # OpenAPI を出すなら
+   ```
+   サブパス（`drizzle-orm/pg-core`・`drizzle-orm/postgres-js`）の import が解決できなければ、`imports` にそのサブパスの行を同じ版で足す。
+   入れ終えてから `deno.json` に次を足す（`lock.frozen` を先に入れると、`deno add` が lockfile を更新できないため。後から依存を足すときは `deno add --frozen=false`）。`fmt.exclude` は、new-project-init が置く Markdown と `.claude/` を整形の検査から外すため。
    ```jsonc
    {
-     "imports": {
-       "hono": "npm:hono@^4",
-       "@hono/zod-openapi": "npm:@hono/zod-openapi@^0.18",
-       "@hono/swagger-ui": "npm:@hono/swagger-ui@^0.5",
-       "drizzle-orm": "npm:drizzle-orm@^0.38",
-       "drizzle-orm/pg-core": "npm:drizzle-orm@^0.38/pg-core",
-       "drizzle-orm/postgres-js": "npm:drizzle-orm@^0.38/postgres-js",
-       "drizzle-kit": "npm:drizzle-kit@^0.30",
-       "postgres": "npm:postgres@^3",
-       "zod": "npm:zod@^3",
-       "@std/assert": "jsr:@std/assert@^1",
-       "@std/testing": "jsr:@std/testing@^1"
-     },
      "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true },
      "lock": { "frozen": true },
      "nodeModulesDir": "auto",
+     "fmt": { "exclude": ["**/*.md", ".claude/"] },
      "exclude": ["node_modules/", "drizzle/"]
    }
    ```
@@ -85,7 +79,14 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
      validators/        # Zod スキーマ
    ```
 6. **PostgreSQL を起動**（Docker） → `deno task db:generate` → `db:migrate`。
-7. **動作確認** — `deno task dev`。lint/fmt/check/test は `pre-pr-checks`（Deno を検出して実行）。
+7. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）
+   ```bash
+   run fmt deno task fmt:check
+   run lint deno task lint
+   run check deno task check
+   run test deno task test
+   ```
+8. **動作確認** — `deno task dev` で起動することを確かめる。
 
 ## ルール・コツ
 
@@ -105,9 +106,9 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
 - [ ] tasks の permissions が最小限で明示されている（広い権限を使っていない）
 - [ ] drizzle.config.ts が DATABASE_URL（環境変数）を参照し、実値をコミットしていない
 - [ ] テストが `_test.ts` / `_integration_test.ts` 規約で task 分離されている
+- [ ] `scripts/check.sh` をこの stack のコマンドで埋め、実行して通った（無い場合は同じコマンドを直接実行して通った）
 
 ## 補足
 
 - 命名は runtime（Deno）で識別。Cloudflare Workers なら `scaffold-cf-worker` を使う。
-- ライセンスは permissive 前提。固有情報は埋め込まない。
 - 記載のバージョン・パッケージ構成は Skill 作成時点の目安。初期化時に最新安定版を確認して読み替える。

@@ -39,17 +39,24 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    pnpm add -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @vitest/coverage-v8
    pnpm add -D @biomejs/biome
    ```
+   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.json` まで書き換えるため）。
+   ```json
+   {
+     "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+     "files": { "includes": ["**", "!.claude", "!**/*.md"] }
+   }
+   ```
 5. **package.json の scripts を揃える**
    ```jsonc
    {
      "dev": "vite",
      "build": "tsc -b && vite build",
      "preview": "vite preview",
-     "test": "vitest",
-     "test:run": "vitest run",
-     "lint": "biome lint",
-     "format": "biome format --write",
-     "check": "biome check --write"
+     "typecheck": "tsc -b",
+     "test": "vitest run",
+     "test:watch": "vitest",
+     "check": "biome check",
+     "check:fix": "biome check --write"
    }
    ```
 6. **`vite.config.ts` の骨子**
@@ -63,7 +70,14 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
      test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] },
    });
    ```
-7. **動作確認** — `pnpm dev`。型・lint・テストは `pre-pr-checks` で確認。
+   `src/test/setup.ts` に `import '@testing-library/jest-dom/vitest';` を置く（`setupFiles` が指すファイルが無いとテストが起動しないため）。
+7. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）
+   ```bash
+   run check pnpm check
+   run typecheck pnpm typecheck
+   run test pnpm test
+   ```
+8. **動作確認** — `pnpm dev` でアプリが起動することを確かめる。
 
 ## ルール・コツ
 
@@ -78,12 +92,12 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
 以下を全て満たしたら完了。**満たせない項目があれば、黙って省略せず理由を報告する。**
 
 - [ ] `pnpm install` が通り、`pnpm dev` でアプリが起動する
-- [ ] scripts（dev/build/preview/test/test:run/lint/format/check）が揃っている
+- [ ] scripts（dev/build/preview/typecheck/test/test:watch/check/check:fix）が揃っている
+- [ ] `scripts/check.sh` をこの stack のコマンドで埋め、実行して通った（無い場合は同じコマンドを直接実行して通った）
 - [ ] Tailwind / Vitest(jsdom + setup) / Biome が設定済み
 - [ ] API 連携がある場合 TanStack Query を使っている
 - [ ] 秘密情報（`VITE_*` を含む）をフロントに埋め込んでいない
 
 ## 補足
 
-- ライセンスは permissive 前提。依存追加時にライセンスを確認する。
 - 記載のバージョン・パッケージ構成は Skill 作成時点の目安。初期化時に最新安定版を確認して読み替える。

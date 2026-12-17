@@ -48,19 +48,20 @@ src レイアウトの Python プロジェクトを雛形生成する。
    testpaths = ["tests"]
    ```
 4. **ディレクトリ**: `src/<pkg>/`（`cli.py`, `__init__.py` 等）、`tests/`。
-5. **動作確認**
+5. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）
    ```bash
-   uv run ruff format . && uv run ruff check . && uv run mypy src/ && uv run pytest
+   run format uv run ruff format --check .
+   run lint uv run ruff check .
+   run typecheck uv run mypy src/
+   run test uv run pytest
    ```
-   （`pre-pr-checks` Skill がこの一括実行を担う）
 
 ## ルール・コツ
 
 - **mypy は strict 前提**で書く。型注釈を最初から付ける。
 - async コードのテストは `pytest-asyncio`。設定は `asyncio_mode = "auto"` が楽。
 - DB マイグレーションは alembic（`alembic init` → `alembic.ini` の `sqlalchemy.url` を設定/環境変数化）。
-- 秘密情報は `.env`＋`python-dotenv`、コミットするのは `.env.example` のみ。
-- ランタイムは mise で固定、sudo は使わない。
+- 秘密情報は `.env`＋`python-dotenv` で読む。
 
 ## 完了条件
 
@@ -68,11 +69,10 @@ src レイアウトの Python プロジェクトを雛形生成する。
 
 - [ ] src レイアウト（`src/<pkg>/`, `tests/`）で `uv sync` が通る
 - [ ] pyproject に ruff / mypy(strict) / pytest の設定が入っている
-- [ ] `uv run ruff format . && uv run ruff check . && uv run mypy src/ && uv run pytest` が通る
+- [ ] `scripts/check.sh` をこの stack のコマンドで埋め、実行して通った（無い場合は同じコマンドを直接実行して通った）
 - [ ] CLI がある場合 `[project.scripts]` が定義されている
 - [ ] `.env` はコミット対象外、`.env.example` のみ（実値なし）
 
 ## 補足
 
-- ライセンスは permissive（MIT 等）前提。GPL 系依存は避ける。
 - 記載のバージョン・パッケージ構成は Skill 作成時点の目安。初期化時に最新安定版を確認して読み替える。
