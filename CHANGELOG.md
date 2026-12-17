@@ -2,6 +2,16 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.14.1] - 2026-12-17
+
+### Fixed
+
+- `new-project-init` — main 保護の hook が、コマンドの文字列全体で判定していたため、push 以外のコマンド（`git fetch origin main && git push -u origin feat/x` 等）を止め、`git push upstream main` や main にいるときの引数なしの `git push` を通していた。push の区切りと push 先で判定するようにした。引用符・`bash -c`・`env`・サブシェル・`$(…)` に包んだ push も止め、jq が無いときや入力を読めないときは止める側に倒す。判定の試験（44 通り）を `scripts/test-main-push-guard.sh` に置き、CI で走らせる (#143)
+
+### Changed
+
+- `new-project-init` — `hooks/settings.snippet.json` のマージ先を、git に入れない各自の `.claude/settings.local.json` にした。`.claude/settings.json` と `.claude/settings.local.json` は `.gitignore` に入れる。公開・非公開に関わらず、git に入れた設定は、書き込み権限を持つ誰かが書き換えれば pull した全員の手元でそのコマンドが走る経路になるため。全員に効かせる保証は CI とブランチ保護が担う。このリポジトリも `.claude/settings.json` を配るのをやめた (#144)
+
 ## [0.14.0] - 2026-12-17
 
 Anthropic の記事「Rethinking Claude Code best practices」を参考に、守らせたいことを指示文ではなく仕組み（hook・deny ルール・CI）で止める形にし、Skill の重複と古い書き方を整理した。
