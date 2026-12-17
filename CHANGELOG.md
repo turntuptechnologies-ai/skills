@@ -2,6 +2,30 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.14.0] - 2026-12-17
+
+Anthropic の記事「Rethinking Claude Code best practices」を参考に、守らせたいことを指示文ではなく仕組み（hook・deny ルール・CI）で止める形にし、Skill の重複と古い書き方を整理した。
+
+### Added
+
+- `new-project-init` — 終える前に `scripts/check.sh` を走らせ、失敗なら差し戻す Stop hook（1 回の依頼で 3 回まで、変化が無ければ省く）。deny ルール（sudo・設定と hook の書き換え）と ask ルール（force push・`reset --hard`・CI 設定・受け入れテスト・`scripts/check.sh` の編集）。`scripts/check.sh`・CI（`ci/ci.yml`）・`REVIEW.md` の雛形。既存プロジェクトに仕組みだけ入れる道筋 (#134)
+- `run-agent-team` — 受け入れテストを先に書き、ユーザーに確認してもらってから実装する手順 (#132)
+- このリポジトリ自身にも `scripts/check.sh`・Stop hook・deny / ask ルールを入れ、CI は `scripts/check.sh` と PR タイトルの検査を走らせる (#140)
+
+### Changed
+
+- `new-project-init` — CLAUDE テンプレートを、コードから読めない事情・フェーズ・品質ゲート・決まりごと（理由つき）に絞った。ブランチ名の既定は `<type>/<説明>` (#134)
+- `scaffold-*` — 最後に `scripts/check.sh` を、ファイルを書き換えず終わるコマンドで埋めて通るまで確かめる。Biome / `deno fmt` は `.claude/` と Markdown を検査から外す。wxt に Biome を追加、deno は `deno add` で最新安定版を入れる (#136)
+- `run-agent-team` — 委任の依頼文の要素（範囲外・実際の出力・止まったら push）、並行は 3 本まで、最終チェックは既定 1 回（2 回まで）、`REVIEW.md` に従う、リスクの高い変更は人のレビュー (#132)
+- マージは、ユーザーが明示的に指示したときだけ行う方針に統一（`create-pr`・`pr-babysit`・`release`・`repo-publish-security`・`run-agent-team`）。リリースの依頼はリリース PR のマージを含む (#132)
+- `pre-pr-checks` — リポジトリのチェック用スクリプト（`scripts/check.sh` 等）を最優先にする (#132)
+- `create-pr` — PR 本文に「判断」の節。ブランチ名はリポジトリの規約を優先する (#132)
+- `pr-babysit` — 目標と制約の形に縮め、長期の見張りは組み込みの `/steward` を案内 (#132)
+- `repo-publish-security` — 会話の解決・最新 main での CI・bypass なし・条件なしの CI job を提案 (#132)
+- `formal-verify` — 挙動を変えない変更向けの差分テスト (#132)
+- `skill-lint` — 項目 11 に「lint・CI・hook が強制することを言い直していない」「組み込みのコマンドで足りる手順を持っていない」を追加 (#136)
+- `templates/SKILL.md` と 15 Skill — 同じ文面の定型文、本文の中の重複、理由の無い「必ず」を整理 (#136, #139)
+
 ## [0.13.0] - 2026-12-10
 
 Anthropic の記事「Unhobbling agent harnesses」を参考に、`run-agent-team` を「委任は割に合うときだけ・検証は最後の 1 回」に組み直した。
