@@ -1,5 +1,24 @@
 {
-  "//": "対象プロジェクトの .claude/settings.json にこの hooks ブロックをマージする。main/master を明示的に対象にした git push（origin main / :main / HEAD:main 等）を exit 2 でブロックする。判定はコマンドに直接書いてあり外部スクリプトを呼ばないので、セッションの起動ディレクトリ（$CLAUDE_PROJECT_DIR）に依存せず、移動先の他リポジトリのファイルも実行しない。jq が無ければ入力全体に対して判定する。限界: main に居る状態での bare な `git push` はコマンド文字列からは判定できない。最終的な保証は GitHub のブランチ保護で行う。",
+  "//": "対象プロジェクトの .claude/settings.json にマージする（既存の permissions・hooks の配列には要素を足す）。",
+  "//permissions": "deny は sudo と、仕組みそのもの（設定・hook）の書き換えを止める（settings.local.json で hook を無効にする抜け道も含む）。どのモードでも効く。ask は依頼されて行うこともある操作（force push・reset --hard・CI 設定と受け入れテストと scripts/check.sh の編集）で、毎回確認を求める。照合はコマンドの文字列なので、`git -C . push` のような書き方は素通りする。最終的な保証は GitHub のブランチ保護と CI で行う。",
+  "permissions": {
+    "deny": [
+      "Bash(sudo *)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/.claude/hooks/**)"
+    ],
+    "ask": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/tests/acceptance/**)",
+      "Edit(/scripts/check.sh)"
+    ]
+  },
+  "//hooks.PreToolUse": "対象プロジェクトの .claude/settings.json にこの hooks ブロックをマージする。main/master を明示的に対象にした git push（origin main / :main / HEAD:main 等）を exit 2 でブロックする。判定はコマンドに直接書いてあり外部スクリプトを呼ばないので、セッションの起動ディレクトリ（$CLAUDE_PROJECT_DIR）に依存せず、移動先の他リポジトリのファイルも実行しない。jq が無ければ入力全体に対して判定する。限界: main に居る状態での bare な `git push` はコマンド文字列からは判定できない。最終的な保証は GitHub のブランチ保護で行う。",
+  "//hooks.Stop": "Claude が終えようとするたびに $CLAUDE_PROJECT_DIR/scripts/check.sh を走らせ、失敗なら失敗の出力を渡して終了コード 2 で差し戻す（終了コード 2 以外では差し戻されない）。1 回の依頼の中で 3 回続けて失敗したら差し戻しをやめる（次の依頼で回数は戻る）。前回合格したときからコミット・差分・追跡外ファイルが変わっていなければ走らせない（コミットが無いリポジトリでは毎回走らせる）。scripts/check.sh が無ければ何もしない。今いる別のリポジトリのスクリプトは実行しない。",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,6 +27,17 @@
           {
             "type": "command",
             "command": "i=\"$(cat)\"; c=\"$(printf '%s' \"$i\" | jq -r '.tool_input.command // empty' 2>/dev/null || printf '%s' \"$i\")\"; printf '%s' \"$c\" | grep -qiE 'git[[:space:]]+push' || exit 0; if printf '%s' \"$c\" | grep -qiE '(origin[[:space:]]+(main|master)\\b|:(refs/heads/)?(main|master)\\b|\\bHEAD:(main|master)\\b)'; then echo '🚫 main/master への直接 push は禁止です。ブランチを切って PR を作成してください（create-pr Skill / branching ルール）。' >&2; exit 2; fi; exit 0"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -n \"$d\" ] && [ -x \"$d/scripts/check.sh\" ] || exit 0\ni=\"$(cat)\"; s=\"$(printf '%s' \"$i\" | jq -r '.session_id // \"x\"' 2>/dev/null || echo x)\"\nt=\"${TMPDIR:-/tmp}/claude-stop-check-$s\"\nprintf '%s' \"$i\" | grep -q '\"stop_hook_active\": *true' || rm -f \"$t.n\"\nh=\"$(cd \"$d\" && { git rev-parse HEAD; git status --porcelain; git diff HEAD; git diff --cached; git ls-files -o --exclude-standard -z | xargs -0 -r cksum; } 2>/dev/null | cksum)\"\ngit -C \"$d\" rev-parse --verify HEAD >/dev/null 2>&1 || h=\"\"\n[ -n \"$h\" ] && [ \"$(cat \"$t.ok\" 2>/dev/null)\" = \"$h\" ] && exit 0\nif o=\"$(cd \"$d\" && scripts/check.sh 2>&1)\"; then printf '%s' \"$h\" > \"$t.ok\"; rm -f \"$t.n\"; exit 0; fi\nn=$(( $(cat \"$t.n\" 2>/dev/null || echo 0) + 1 )); printf '%s' \"$n\" > \"$t.n\"\n[ \"$n\" -gt 3 ] && exit 0\nprintf '%s\\n' \"$o\" | tail -n 40 >&2\nif [ \"$n\" -eq 3 ]; then echo \"scripts/check.sh が 3 回続けて失敗しました。これ以上は差し戻さないので、残っている失敗と原因を報告して終えてください。\" >&2\nelse echo \"scripts/check.sh が失敗しました（$n 回目）。原因を直してから終えてください。テストや基準を緩めて通すのは不可です。\" >&2; fi\nexit 2",
+            "timeout": 300
           }
         ]
       }

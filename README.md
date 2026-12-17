@@ -52,7 +52,7 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 | 進行 | `handoff` | セッションの作業状態を引き継ぎ書に保存・復元（新しいセッション開始・`/clear`・`/compact` 後は同梱 hook が自動注入） |
 | 進行 | `create-issue` | 背景/提案/受け入れ条件の定型で Issue を起票（Issue → PR フローの入口） |
 | 進行 | `debug-root-cause` | 再現→切り分け→根本原因→回帰テストの順でバグを修正（対症療法で終わらせない） |
-| 立ち上げ | `new-project-init` | 共通規約で新規プロジェクト立ち上げ（CLAUDE.md / Rules / main 保護フック） |
+| 立ち上げ | `new-project-init` | 共通規約で新規プロジェクト立ち上げ（CLAUDE.md / Rules / main 保護・deny ルール・Stop hook の品質ゲート / scripts/check.sh と CI / REVIEW.md） |
 | 立ち上げ | `repo-publish-security` | リポジトリ公開時のセキュリティ設定を点検・適用（secret scanning / 保護 ruleset / Actions 権限、公開前の履歴秘密情報チェック） |
 | scaffold | `scaffold-wxt-extension` | WXT + React + Tailwind のブラウザ拡張 |
 | scaffold | `scaffold-react-app` | Vite + React + Tailwind の SPA |
@@ -109,12 +109,12 @@ Skill は Claude Code を操縦する手段の一つで、「**呼び出して�
 | 手段 | 役割 | 置き場 |
 |---|---|---|
 | **Skill** | 呼び出して使う手順 | `.claude/skills/` |
-| **CLAUDE.md** | プロジェクト概要・構成・規約 | リポジトリ各所 |
+| **CLAUDE.md** | コードから読めない事情・決まりごと（理由つき） | リポジトリ各所 |
 | **Rules** | 常に守る制約（パスでスコープ可） | `.claude/rules/` |
-| **Hook** | モデルの判断を介さない確実な自動化・ブロック | `.claude/settings.json` |
+| **Hook / deny ルール** | モデルの判断を介さない確実な自動化・ブロック | `.claude/settings.json` |
 | **Subagent** | 別コンテキストで実行し結果だけ返す | `.claude/agents/` |
 
-`new-project-init` Skill は、新規プロジェクトに CLAUDE.md・Rules・main 保護フックのテンプレをまとめて撒く。
+`new-project-init` Skill は、新規プロジェクトに CLAUDE.md・Rules・hook と deny ルール・`scripts/check.sh`・CI・REVIEW.md のテンプレをまとめて撒く。守らせたいことは指示文ではなく仕組みで止める、という考え方による。
 
 ### プラグイン同梱 Hook
 
