@@ -16,7 +16,8 @@ run() {
 run skill-lint python3 scripts/lint-skills.py
 run json python3 -c 'import json, sys; [json.load(open(p)) for p in sys.argv[1:]]' \
   .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json .claude/settings.json
-run shell bash -n hooks/load-handoff.sh hooks/compact-preserve.sh scripts/check.sh
+run shell bash -n hooks/load-handoff.sh hooks/compact-preserve.sh scripts/check.sh scripts/test-main-push-guard.sh
+run main-push-guard scripts/test-main-push-guard.sh
 # ----------------------------------------------------------------------------------
 
 if [ ${#failed[@]} -gt 0 ]; then
