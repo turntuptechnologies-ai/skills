@@ -15,7 +15,7 @@ description: 依存ライブラリやツールを選ぶとき。「どのライ�
 |---|---|---|
 | **保守・活発さ** | 最新リリース時期、コミット頻度、未解決 Issue/PR、メンテナ数 | GitHub、リポジトリ |
 | **採用度** | DL 数・スター・依存元の多さ（広く使われているか） | npm / PyPI / crates.io、deps.dev |
-| **ライセンス** | permissive か（**GPL 系は不可**） | パッケージメタdata、LICENSE |
+| **ライセンス** | permissive か（**GPL 系は不可**） | パッケージのメタデータ、LICENSE |
 | **セキュリティ** | 既知脆弱性・勧告、更新の速さ | OSV、GitHub Advisory、deps.dev |
 | **API 適合 / DX** | 要件を満たすか、型・ドキュメント・使い勝手 | 公式 docs、README |
 | **サプライチェーン** | 依存の深さ・transitive リスク、lock 固定可否 | deps.dev、lockfile |
@@ -37,7 +37,7 @@ description: 依存ライブラリやツールを選ぶとき。「どのライ�
 
 ## ルール・コツ
 
-- **ライセンスは必ず確認。** GPL 系（GPL/AGPL/LGPL）は不可、permissive（MIT/Apache-2.0/BSD/ISC 等）のみ（→ `license-policy` ルール）。transitive 依存のライセンスも見る。
+- ライセンスは `license-policy` ルールに従う（GPL/AGPL/LGPL は不可、MIT/Apache-2.0/BSD/ISC 等の permissive のみ）。直接の依存だけでなく transitive 依存のライセンスも見る（間接の依存にも同じ条件がかかるため）。
 - **成熟・保守されているものを優先。** 何でも自前実装しない。放置気味・単一メンテナ・低採用のものはリスクとして明記する。
 - **既知脆弱性を確認。** OSV / GitHub Advisory で候補と主要依存をチェックする。
 - **事実に出典を付ける。** DL 数・最終更新・脆弱性などは確認して数値・日付を示す（→ `deep-research` で裏取り）。
@@ -55,5 +55,4 @@ description: 依存ライブラリやツールを選ぶとき。「どのライ�
 
 ## 補足
 
-- 結論は「比較マトリクス ＋ 推奨1つ ＋ リスク注記」の形が意思決定しやすい。
 - 学術文献は `literature-review`、市場・競合は `market-research` を使う。

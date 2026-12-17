@@ -30,6 +30,13 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
    ```bash
    pnpm add -D @biomejs/biome vitest @cloudflare/vitest-pool-workers
    ```
+   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.json` まで書き換えるため）。
+   ```json
+   {
+     "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+     "files": { "includes": ["**", "!.claude", "!**/*.md"] }
+   }
+   ```
 3. **`package.json` の scripts を揃える**
    ```jsonc
    {
@@ -39,7 +46,7 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
      "types": "wrangler types --strict-vars=false",
      "typecheck": "tsc --noEmit",
      "lint": "biome check .",
-     "format": "biome format --write ."
+     "format": "biome check --write ."
    }
    ```
 4. **`wrangler.jsonc` の骨子**
@@ -54,26 +61,19 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
      // バインディングは必要に応じて追加（下記）
    }
    ```
-5. **バインディングを足す**（使うものだけ）
-   - **D1**: `wrangler d1 create <db>` → `d1_databases` に `binding`/`database_name`/`database_id`/`migrations_dir` を追記。マイグレーションは `wrangler d1 migrations apply <db>`。
-   - **R2**: `wrangler r2 bucket create <bucket>` → `r2_buckets` に `binding`/`bucket_name`。
-   - **KV**: `wrangler kv namespace create <ns>` → `kv_namespaces`。
-   - **Cron**: `triggers.crons` に式を追記し、`scheduled` ハンドラを実装。
-   - 非機密の設定は `vars`、**機密は `wrangler secret put <KEY>`**（`vars` に置かない）。
-6. **型生成 → 動作確認**
+5. **バインディングを足す**（使うものだけ）— D1・R2・KV・Cron 等の作り方と `wrangler.jsonc` への書き方は `wrangler` / `workers-best-practices` Skill に従う。非機密の設定は `vars`、機密は `wrangler secret put <KEY>` で入れ、`vars` には置かない。`database_id` 等の実値はプレースホルダにしてコミットしない。足したら `pnpm types` で env の型を作り直す。
+6. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。バインディングの有無にかかわらず、先に `pnpm types` を一度実行しておく（env とランタイムの型が無いと typecheck が落ちるため）。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）
    ```bash
-   pnpm types        # env バインディングの型を生成
-   pnpm dev          # ローカル起動
+   run lint pnpm lint
+   run typecheck pnpm typecheck
+   run test pnpm test
    ```
-   型・lint・テストは `pre-pr-checks`、デプロイは `wrangler deploy`。
+7. **動作確認** — `pnpm dev`（wrangler dev）で起動することを確かめる。デプロイは `wrangler deploy`。
 
 ## ルール・コツ
 
-- **`compatibility_date` は新規作成時点の日付**にする。Node 互換が要るなら `nodejs_compat`。
-- **observability を有効化**しておく（ログ・メトリクスの土台）。
-- **秘密情報は `vars` に書かない。** `wrangler secret put` か Secrets Store を使う（→ no-secrets ルール）。`database_id` 等の置換が要る箇所はプレースホルダにし、実値はコミットしない。
-- テストは `@cloudflare/vitest-pool-workers` で Workers ランタイム上の挙動を検証する。
-- バインディングを足したら `pnpm types` を再実行して型を更新する。
+- `compatibility_date` は新規作成時点の日付にする（古い日付のままだと、新しいランタイムの挙動が有効にならないため）。Node 互換が要るなら `nodejs_compat`。
+- テストは `@cloudflare/vitest-pool-workers` で、Workers ランタイム上で走らせる（Node 上では、バインディングやランタイムの API の挙動が本番と違うため）。そのための `vitest.config.ts` は、入れた版の `@cloudflare/vitest-pool-workers` のドキュメント（または `workers-best-practices` Skill）に従って書き、`wrangler.jsonc` を指す（設定の書き方が版によって変わるため）。
 
 ## 完了条件
 
@@ -83,9 +83,9 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
 - [ ] scripts（dev/deploy/test/types/typecheck/lint/format）が揃っている
 - [ ] wrangler.jsonc に compatibility_date（作成時点の日付）/ nodejs_compat / observability がある
 - [ ] バインディング追加後に `pnpm types` を実行し型を更新した
+- [ ] `scripts/check.sh` をこの stack のコマンドで埋め、実行して通った（無い場合は同じコマンドを直接実行して通った）
 - [ ] 機密を vars に書いていない（wrangler secret を案内）/ database_id 等の実値をコミットしていない
 
 ## 補足
 
-- ライセンスは permissive 前提。社名・固有情報は埋め込まない。
 - 記載のバージョン・パッケージ構成は Skill 作成時点の目安。初期化時に最新安定版を確認して読み替える。
