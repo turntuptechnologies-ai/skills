@@ -1,7 +1,14 @@
+# 対象プロジェクトの .github/workflows/ci.yml に置く。
+# job「ci」を GitHub のブランチ保護の required check にする（repo-publish-security #9）。
+# job に if: やパスの絞り込みを付けない（if: で飛ばされた job は合格扱いになり、
+# paths で走らなかった check は保留のまま残ってマージを止めるため）。
+# デプロイ用の秘密情報はこの job に渡さない（PR のコードが読めてしまうため）。
 name: ci
 
 on:
   pull_request:
+    # edited: PR タイトルを直したときにも検査し直すため
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
 
@@ -17,5 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: skill-lint (mechanical)
-        run: python3 scripts/lint-skills.py
+      - name: 品質ゲート
+        run: scripts/check.sh
+      - name: PR タイトルが Conventional Commits か
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s' "$TITLE" | grep -qE '^(feat|fix|docs|refactor|test|chore|perf)(\([^)]+\))?!?: .+' || {
+            echo "PR タイトルが Conventional Commits の形式ではありません: $TITLE" >&2
+            exit 1
+          }

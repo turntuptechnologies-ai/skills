@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(sudo *)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/.claude/hooks/**)"
+    ],
+    "ask": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/scripts/check.sh)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "i=\"$(cat)\"; c=\"$(printf '%s' \"$i\" | jq -r '.tool_input.command // empty' 2>/dev/null || printf '%s' \"$i\")\"; printf '%s' \"$c\" | grep -qiE 'git[[:space:]]+push' || exit 0; if printf '%s' \"$c\" | grep -qiE '(origin[[:space:]]+(main|master)\\b|:(refs/heads/)?(main|master)\\b|\\bHEAD:(main|master)\\b)'; then echo '🚫 main/master への直接 push は禁止です。ブランチを切って PR を作成してください（create-pr Skill / branching ルール）。' >&2; exit 2; fi; exit 0"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -n \"$d\" ] && [ -x \"$d/scripts/check.sh\" ] || exit 0\ni=\"$(cat)\"; s=\"$(printf '%s' \"$i\" | jq -r '.session_id // \"x\"' 2>/dev/null || echo x)\"\nt=\"${TMPDIR:-/tmp}/claude-stop-check-$s\"\nprintf '%s' \"$i\" | grep -q '\"stop_hook_active\": *true' || rm -f \"$t.n\"\nh=\"$(cd \"$d\" && { git rev-parse HEAD; git status --porcelain; git diff HEAD; git diff --cached; git ls-files -o --exclude-standard -z | xargs -0 -r cksum; } 2>/dev/null | cksum)\"\ngit -C \"$d\" rev-parse --verify HEAD >/dev/null 2>&1 || h=\"\"\n[ -n \"$h\" ] && [ \"$(cat \"$t.ok\" 2>/dev/null)\" = \"$h\" ] && exit 0\nif o=\"$(cd \"$d\" && scripts/check.sh 2>&1)\"; then printf '%s' \"$h\" > \"$t.ok\"; rm -f \"$t.n\"; exit 0; fi\nn=$(( $(cat \"$t.n\" 2>/dev/null || echo 0) + 1 )); printf '%s' \"$n\" > \"$t.n\"\n[ \"$n\" -gt 3 ] && exit 0\nprintf '%s\\n' \"$o\" | tail -n 40 >&2\nif [ \"$n\" -eq 3 ]; then echo \"scripts/check.sh が 3 回続けて失敗しました。これ以上は差し戻さないので、残っている失敗と原因を報告して終えてください。\" >&2\nelse echo \"scripts/check.sh が失敗しました（$n 回目）。原因を直してから終えてください。テストや基準を緩めて通すのは不可です。\" >&2; fi\nexit 2",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}
