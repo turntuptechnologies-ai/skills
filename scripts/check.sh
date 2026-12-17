@@ -17,7 +17,7 @@ run skill-lint python3 scripts/lint-skills.py
 run main-push-guard bash scripts/test-main-push-guard.sh
 
 run json python3 -c 'import json, sys; [json.load(open(p)) for p in sys.argv[1:]]' \
-  .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json .claude/settings.json
+  .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json
 run shell bash -n hooks/load-handoff.sh hooks/compact-preserve.sh scripts/check.sh
 # ----------------------------------------------------------------------------------
 

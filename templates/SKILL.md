@@ -2,7 +2,7 @@
 作る前に: これは本当に「Skill」向きか？（→ ../README.md「Skill と他の操縦手段」）
   - 呼び出して使う手順（procedure）            → Skill（このテンプレ）
   - 常に守る制約（〜してはいけない / 〜であること）→ Rules（.claude/rules/。paths でスコープ可）
-  - モデルの判断を介さず確実に走らせる/止める   → Hook（.claude/settings.json の PreToolUse 等）
+  - モデルの判断を介さず確実に走らせる/止める   → Hook（.claude/settings.local.json の PreToolUse 等）
   - 別コンテキストで調査して結果だけ返したい     → Subagent（.claude/agents/）
 Skill だと確定したら、この説明コメントごと中身を書き換える。
 -->
