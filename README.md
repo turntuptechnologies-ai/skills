@@ -52,14 +52,14 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 | 進行 | `handoff` | セッションの作業状態を引き継ぎ書に保存・復元（新しいセッション開始・`/clear`・`/compact` 後は同梱 hook が自動注入） |
 | 進行 | `create-issue` | 背景/提案/受け入れ条件の定型で Issue を起票（Issue → PR フローの入口） |
 | 進行 | `debug-root-cause` | 再現→切り分け→根本原因→回帰テストの順でバグを修正（対症療法で終わらせない） |
-| 立ち上げ | `new-project-init` | 共通規約で新規プロジェクト立ち上げ（CLAUDE.md / Rules / main 保護・deny ルール・Stop hook の品質ゲート / scripts/check.sh と CI / REVIEW.md） |
+| 立ち上げ | `new-project-init` | 共通規約で新規プロジェクト立ち上げ（CLAUDE.md / Rules / main 保護・deny ルール・Stop hook の品質ゲート / scripts/check.sh と CI / REVIEW.md）。既存プロジェクトに仕組みだけ入れることもできる |
 | 立ち上げ | `repo-publish-security` | リポジトリ公開時のセキュリティ設定を点検・適用（secret scanning / 保護 ruleset / Actions 権限、公開前の履歴秘密情報チェック） |
 | scaffold | `scaffold-wxt-extension` | WXT + React + Tailwind のブラウザ拡張 |
 | scaffold | `scaffold-react-app` | Vite + React + Tailwind の SPA |
 | scaffold | `scaffold-python-tool` | uv + ruff + mypy + pytest の Python ツール |
 | scaffold | `scaffold-cf-worker` | Cloudflare Workers（wrangler + Hono） |
 | scaffold | `scaffold-deno-api` | Deno + Hono + Drizzle の API サーバー |
-| 品質ゲート | `pre-pr-checks` | stack 判定で format/lint/typecheck/test を一括実行 |
+| 品質ゲート | `pre-pr-checks` | リポジトリのチェック用スクリプト（`scripts/check.sh` 等）を優先し、無ければ stack 判定で format/lint/typecheck/test を一括実行 |
 | 品質ゲート | `doc-sync` | ドキュメントの実装乖離を点検・修正 |
 | 品質ゲート | `skill-lint` | SKILL.md をチェックリストで点検し、指摘は反証（敵対的検証）を経て確定（Skill 追加 PR の前に） |
 | 品質ゲート | `formal-verify` | 約束を性質として書き、モデル検査（範囲内の全実行順）かプロパティベーステスト（大量の生成入力）で検証（わざと壊した版での検出確認つき） |
@@ -81,8 +81,8 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 skills/           各 Skill（1 Skill = 1 ディレクトリ、SKILL.md 必須）
 hooks/            プラグイン同梱 hook（hooks.json + スクリプト）
 templates/        新規 Skill の雛形（SKILL.md）
-scripts/          Skill 構造の機械検査（lint-skills.py。CI と手元で実行）
-.github/          CI（workflows/ci.yml が scripts/lint-skills.py を実行）
+scripts/          品質ゲート（check.sh が入口。Skill 構造の機械検査 lint-skills.py と main 保護 hook の試験 test-main-push-guard.sh を呼ぶ。CI と手元で実行）
+.github/          CI（workflows/ci.yml が scripts/check.sh と PR タイトルの検査を実行）
 .claude-plugin/   プラグイン定義（plugin.json / marketplace.json）
 ```
 
@@ -90,14 +90,14 @@ scripts/          Skill 構造の機械検査（lint-skills.py。CI と手元で
 
 1. `skills/<skill-name>/SKILL.md` を作る（雛形は [`templates/SKILL.md`](templates/SKILL.md)）
 2. ローカルで試して `description` と手順を調整
-3. `/turntup:skill-lint` で点検し、ブランチを切って PR（→ [運用ルール](#運用ルール)）。PR では CI が `scripts/lint-skills.py` で構造の機械検査を行う
+3. `scripts/check.sh` と `/turntup:skill-lint` で点検し、ブランチを切って PR（→ [運用ルール](#運用ルール)）。PR では CI が `scripts/check.sh`（構造の機械検査を含む）を走らせる
 
 ## 運用ルール
 
 - **固有情報を書かない** — 組織名・内部 URL・認証情報・固有プロジェクト名を Skill 本文に埋め込まない。環境差は環境変数や引数で渡し、どの環境でも汎用に動く状態を保つ。
 - **1 Skill = 1 ディレクトリ**、`SKILL.md` 必須。
 - **`description` が命** — 「いつ使うか・何をするか」を具体的に書く。これで発動可否が決まる。
-- main 直 push 禁止。Issue → ブランチ → PR → merge。
+- main 直 push 禁止。Issue → ブランチ → PR → merge。止めるのはブランチ保護と CI で、Claude Code の設定はこのリポジトリでは配らない（手元でも hook で止めたいメンテナーは、`skills/new-project-init/hooks/settings.snippet.json` を各自の `.claude/settings.local.json` にマージする）。
 - **マージ = 配布ではない** — プラグインの配布は `plugin.json` の version 単位。Skill の変更は `release`（version bump・タグ・GitHub Release）を経て、利用側の `/plugin marketplace update` で初めて届く。
 - **目標と制約を書き、手順書にしない** — モデルが既に知っている操作を細かく指示しない（過剰な指示は品質を下げる）。正確なコマンドを載せるのは間違えると壊れる操作に限り、制約には理由を添え、強調語は譲れない 1〜2 点に限る。移行相対表現（「旧 ◯◯」）や経緯の語りは書かず、現行ルールだけを書く。「よく考えて」等の思考を促す定型句や推論過程の書き出し要求も書かない（思考の量はモデルが決める）。
 - **機械で判定できるものをモデルで再判定しない** — 構造検査は `scripts/lint-skills.py`（CI と手元）の結果を採用し、モデルの点検は判断が要る項目に絞る。独立検証のサブエージェントは既定 1 体にまとめる（候補ごとの個別起動は、リリース直前の最終ゲートや候補同士の相互影響を避けたいときに限る）。検証の質（独立性・反証）は維持したまま、重複コストだけを削る。
@@ -130,6 +130,7 @@ Skill は Claude Code を操縦する手段の一つで、「**呼び出して�
 ## 参考 / References
 
 - [Steering Claude Code: skills, hooks, rules, subagents, and more](https://claude.com/ja/blog/steering-claude-code-skills-hooks-rules-subagents-and-more) — 各操縦手段の役割とロード方式・使い分け。本リポジトリの設計方針の土台。
+- [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/) — 守らせたいことを指示文ではなく仕組み（hook・deny ルール・CI）で止める考え方。`new-project-init` と v0.14.0 の整理の土台。
 
 ## ライセンス / License
 

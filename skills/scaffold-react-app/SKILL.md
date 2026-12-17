@@ -39,7 +39,7 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    pnpm add -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @vitest/coverage-v8
    pnpm add -D @biomejs/biome
    ```
-   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.json` まで書き換えるため）。
+   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.local.json` まで書き換えうるため）。
    ```json
    {
      "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },

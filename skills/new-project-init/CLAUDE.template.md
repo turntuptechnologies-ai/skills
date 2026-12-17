@@ -28,11 +28,12 @@
 
 ## 決まりごと
 
-- main に直接 push しない。変更は Issue → ブランチ → PR で入れる（レビューと CI を経ずに変更が入るのを防ぐため。hook とブランチ保護でも止めている）。
+- main に直接 push しない。変更は Issue → ブランチ → PR で入れる（レビューと CI を経ずに変更が入るのを防ぐため。ブランチ保護で止め、各自の hook でも止める）。
 - マージは、変更に責任を持つ人が指示したときだけ行う。
 - 判断の経緯（なぜその案にしたか）は Issue に残す（コードからは読めず、後から同じ議論を繰り返さないため）。
-- sudo は使わない。ツールは mise で入れ、サービスは Docker（`docker-compose.yaml`）で動かす（環境を汚さず、誰の手元でも同じに再現するため。sudo は deny ルールでも止めている）。
+- sudo は使わない。ツールは mise で入れ、サービスは Docker（`docker-compose.yaml`）で動かす（環境を汚さず、誰の手元でも同じに再現するため。sudo は各自の deny ルールでも止める）。
 - コミットと PR タイトル、ライセンス、秘密情報の扱いは `.claude/rules/` に従う。
+- Claude Code の設定（hook・deny ルール）は git に入れず、各自の `.claude/settings.local.json` に置く。入れ方: {{ 例: turntup プラグインの `new-project-init` Skill の `hooks/settings.snippet.json` をマージする }}（git に入れた設定は、pull した全員の手元でコマンドを走らせるため。全員への保証は CI とブランチ保護が担う）。
 
 ## 言語ルール
 
