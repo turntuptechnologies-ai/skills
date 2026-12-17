@@ -73,7 +73,7 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
 ## ルール・コツ
 
 - `compatibility_date` は新規作成時点の日付にする（古い日付のままだと、新しいランタイムの挙動が有効にならないため）。Node 互換が要るなら `nodejs_compat`。
-- テストは `@cloudflare/vitest-pool-workers` で、Workers ランタイム上で走らせる（Node 上では、バインディングやランタイムの API の挙動が本番と違うため）。
+- テストは `@cloudflare/vitest-pool-workers` で、Workers ランタイム上で走らせる（Node 上では、バインディングやランタイムの API の挙動が本番と違うため）。そのための `vitest.config.ts` は、入れた版の `@cloudflare/vitest-pool-workers` のドキュメント（または `workers-best-practices` Skill）に従って書き、`wrangler.jsonc` を指す（設定の書き方が版によって変わるため）。
 
 ## 完了条件
 

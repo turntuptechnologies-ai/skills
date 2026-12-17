@@ -22,7 +22,7 @@ src レイアウトの Python プロジェクトを雛形生成する。
    ```
 2. **依存を追加**（必要なものだけ）
    ```bash
-   uv add pydantic click pyyaml httpx          # 例
+   uv add pydantic click pyyaml httpx python-dotenv   # 例
    uv add fastapi "uvicorn[standard]"           # API を作るなら
    uv add sqlalchemy aiosqlite alembic          # DB を使うなら（PostgreSQL は asyncpg）
    uv add --dev ruff mypy pytest pytest-asyncio

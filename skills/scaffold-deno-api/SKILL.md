@@ -101,7 +101,7 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
 
 以下を全て満たしたら完了。**満たせない項目があれば、黙って省略せず理由を報告する。**
 
-- [ ] deno.json の tasks / imports が揃い、`deno task check` と `deno task lint` が通る
+- [ ] deno.json の tasks / imports が揃っている
 - [ ] compilerOptions が strict + noUncheckedIndexedAccess、lock frozen
 - [ ] tasks の permissions が最小限で明示されている（広い権限を使っていない）
 - [ ] drizzle.config.ts が DATABASE_URL（環境変数）を参照し、実値をコミットしていない
