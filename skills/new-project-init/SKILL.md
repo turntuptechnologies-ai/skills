@@ -33,6 +33,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    2. 同梱の [`ci/ci.yml`](ci/ci.yml) を `.github/workflows/ci.yml` にコピーし、言語のセットアップを足す。job に条件を付けず、全 PR で `scripts/check.sh` と PR タイトルの検査を走らせる。
    3. 同梱の [`REVIEW.template.md`](REVIEW.template.md) を `REVIEW.md` にコピーし、そのプロジェクトで問題になることを埋める（`run-agent-team` の最終チェックや `/code-review` が従う基準）。
    4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.json` にマージする（`permissions` と `hooks` の配列には要素を足す）。中身は、main への直接 push を止める PreToolUse hook、終えようとするたびに `scripts/check.sh` を走らせて失敗なら差し戻す Stop hook、deny / ask のルール。
+   - マージ先は、リポジトリを公開するかで分ける。非公開のチーム開発なら、全員に効かせたいので git に入る `.claude/settings.json`。**公開するリポジトリなら、`.claude/settings.json` は git に入れず**（`.gitignore` に入れる）、メンテナーが各自の `.claude/settings.local.json` にマージする。git に入れた設定は clone して開いた全員の手元で hook を走らせ、permissions も効かせるので、PR で中身が書き換えられれば、マージ後に clone した人の手元でそのコマンドが走る経路になるため。公開リポジトリの品質の保証は、CI（`scripts/check.sh`）とブランチ保護が担う。
    - deny は `sudo` と、仕組みそのもの（`.claude/settings.json`・`.claude/settings.local.json`・`.claude/hooks/`）の書き換えを止める。Claude 自身が書き換えて抜け道を作れないようにするためで、設定を変えたいときは人が手で編集する。ask は依頼されて行うこともある操作（force push・`git reset --hard`・CI 設定・受け入れテスト・`scripts/check.sh` の編集）で、毎回確認を求める。
    - PreToolUse hook の判定はコマンドに直接書いてあり、外部スクリプトを呼ばない。`$CLAUDE_PROJECT_DIR/...` で外部スクリプトを呼ぶと、親ディレクトリで起動してから移動したセッションでは見つからず、ガードが黙って外れるため。Stop hook は `$CLAUDE_PROJECT_DIR/scripts/check.sh` を呼ぶので、プロジェクトのルートで起動したセッションでだけ効く（ルート以外で起動すると何もしない。今いる別のリポジトリのスクリプトは実行しない）。
    - deny ルールと hook はコマンドの文字列で照合するので、書き方を変えれば素通りしうる。設定ファイルへの deny も、止めるのは Edit ツールでの書き換えで、`sed -i`・`cp`・スクリプトでの書き換えは止めない（うっかりの書き換えを防ぐもので、抜け道を探す相手は止められない）。最終的な保証は GitHub のブランチ保護と CI。
@@ -71,7 +72,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 
 - [ ] CLAUDE.md にプレースホルダ（`{{ }}`）が残っていない
 - [ ] `.claude/rules/` に 4 ルール（commit-conventions/license-policy/no-secrets/branching）を配置した
-- [ ] `hooks/settings.snippet.json` の `permissions` と `hooks`（PreToolUse・Stop）を `.claude/settings.json` にマージした
+- [ ] `hooks/settings.snippet.json` の `permissions` と `hooks`（PreToolUse・Stop）を `.claude/settings.json`（公開するリポジトリなら、git に入れない `.claude/settings.local.json`）にマージした
 - [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換えて置き、実行権（`git ls-files -s` で `100755`）を確かめ、今のコードで通ることを確かめた
 - [ ] `.github/workflows/ci.yml` と `REVIEW.md` を置いた（REVIEW.md のプレースホルダは埋めるか、当てはまらない節を削除した）
 - [ ] `git init` + 初期コミット済み、デフォルトブランチが `main`
