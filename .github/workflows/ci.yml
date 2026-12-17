@@ -1,4 +1,4 @@
-# 対象プロジェクトの .github/workflows/ci.yml に置く。
+# このリポジトリの CI。new-project-init の ci/ci.yml の雛形をそのまま使う。
 # job「ci」を GitHub のブランチ保護の required check にする（repo-publish-security #9）。
 # job に if: やパスの絞り込みを付けない（if: で飛ばされた job は合格扱いになり、
 # paths で走らなかった check は保留のまま残ってマージを止めるため）。
