@@ -46,10 +46,7 @@ description: バグの調査・修正をするとき。「このバグ直して�
 対応する Issue がある場合は、報告フォーマットの内容を根本原因分析として Issue の Artifact に残す。再発時や水平展開の確認時に、コメントを遡らずに参照できるようにするため。
 
 - 作成: 報告フォーマットの内容を `rca.md` に書き出し、`gh issue artifact create <Issue 番号> 'rca.md#根本原因分析 <症状の要約>'` で添付する。再調査で内容が変わったら `gh issue artifact edit <Issue 番号> <Artifact 番号> --body-file rca.md` で更新する（版の履歴が残る）。Artifact 番号は `gh issue artifact list <Issue 番号> --json number,name` で調べる。
-- gh が Issue Artifact に対応していない場合（`gh issue artifact --help` が `gh issue` 全体のヘルプを表示し、artifact のサブコマンド一覧が出ない）や、機能が使えないというエラーが出た場合は、同じ内容を Issue コメントに残す。認証エラー・ネットワーク障害・Issue 番号の誤りで失敗したときは、原因を直して再実行する。
-- Artifact の名前は文字（日本語可）か数字で始まり文字か数字で終わり、記号はスペース・ピリオド・ハイフン・アンダースコアしか使えない（コロン・括弧は不可）。
-- public リポジトリでは Artifact も公開される。ログ中の秘密情報・個人情報は伏せる。
-- Issue Artifact は公開プレビューの機能（gh 2.104.0 で確認）。コマンドが変わっていたら `gh issue artifact --help` に従う。
+- Artifact の名前にはコロン・括弧を使わない（文字か数字で始まり終わり、記号はスペース・ピリオド・ハイフン・アンダースコアだけ）。使えない場合（その時は Issue コメントに残す）の見分け方と公開範囲の注意は、`run-agent-team` の手順「判断を記録する」に従う。ログ中の秘密情報・個人情報は伏せる。
 
 ## ルール・コツ
 

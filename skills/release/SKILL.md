@@ -25,7 +25,7 @@ description: リリース作業をするとき。「リリースして」「バ�
 4. **バージョンファイルを更新する**: リポジトリ内の全バージョン記載箇所（`package.json` / `pyproject.toml` / `Cargo.toml` / `deno.json` / `.claude-plugin/plugin.json` 等、存在するもの）を grep で洗い出し、**全て新バージョンで一致**させる。
 5. **CHANGELOG.md を更新する**（無ければ [Keep a Changelog](https://keepachangelog.com/) 形式で新規作成）: `## [X.Y.Z] - YYYY-MM-DD` の節に Added / Changed / Fixed で振り分け、PR/Issue 番号を添える。
 6. **リリースする**:
-   - リリースコミット `chore: release vX.Y.Z` を作る。main が保護されていれば PR 経由でマージする（create-pr）
+   - リリースコミット `chore: release vX.Y.Z` を作る。main が保護されていれば PR 経由にし（create-pr）、CI が通ったらマージする。リリースの依頼は、このリリース PR のマージまでを含む（それ以外の PR は、ユーザーが明示的に指示したときだけマージする）
    - マージ後の main のコミットにタグ `vX.Y.Z` を打って push する（`git tag vX.Y.Z && git push origin vX.Y.Z`）
    - `gh release create vX.Y.Z --title "vX.Y.Z" --notes "<CHANGELOG の該当節>"` で GitHub Release を作成する
 7. **URL を報告する**。

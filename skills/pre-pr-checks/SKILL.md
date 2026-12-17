@@ -12,7 +12,7 @@ description: PR や push の前、コミットの前、または「チェック�
 1. **リポジトリのルートで実行する。** マーカーファイルで stack を判定する（複数該当時は両方）。
 2. **宣言済みの依存が未インストールなら、先にインストールする。** lockfile に従うプロジェクト自身のパッケージマネージャで入れる（`<pm> install` / `uv sync` 等）。プロジェクトが宣言済みの依存を入れるだけなので、ツールの新規導入には当たらない。ユーザーがインストールを止めている場合は実行せず、その旨を報告する。
 3. 下表のコマンドを **format(check) → lint → typecheck → test** の順で実行する。
-4. **設定ファイルに定義済みのコマンド（package.json の scripts 等）を最優先する。** 下表は無い場合のフォールバック。ただし中身が書き込み型（`--write` / `--fix` 等）の script はチェックに使わず、非破壊の同等コマンドで実行する（`format:check` 等の非破壊 script があればそれ、無ければ `biome format .` / `biome check .` のように書き込みフラグを外したもの）。チェック工程でファイルを書き換えると、検証対象の差分が変わってしまうため。
+4. **リポジトリが定めたチェックを優先する。** チェックを一括で走らせるスクリプト（`scripts/check.sh` 等。CI や CLAUDE.md が呼んでいるもの）があれば、それを第一に使う。無ければ設定ファイルに定義済みのコマンド（package.json の scripts 等）、それも無ければ下表を使う。ただし中身が書き込み型（`--write` / `--fix` 等）の script はチェックに使わず、非破壊の同等コマンドで実行する（`format:check` 等の非破壊 script があればそれ、無ければ `biome format .` / `biome check .` のように書き込みフラグを外したもの）。チェック工程でファイルを書き換えると、検証対象の差分が変わってしまうため。
 5. check ごとに pass / fail を報告する。fail があれば該当出力を示す。ツールがプロジェクトに未設定なら**スキップした旨を明記**する（勝手に導入しない）。設定されているのに起動できなかったチェック（コマンド未検出・依存不足・環境エラー）はスキップではなく **fail** とし、原因を備考に書く。
 
 ## stack 別コマンド
@@ -24,8 +24,8 @@ description: PR や push の前、コミットの前、または「チェック�
 | `deno.json(c)` | Deno | `deno fmt --check` | `deno lint` | `deno check .` | `deno test` |
 | `Cargo.toml` | Rust | `cargo fmt --check` | `cargo clippy -- -D warnings` | （clippy に含む） | `cargo test` |
 
-### パッケージマネージャ判定（Node/TS）
-- `pnpm-lock.yaml` → `pnpm` / `package-lock.json` → `npm` / `yarn.lock` → `yarn` / `bun.lockb` → `bun`
+### Node/TS の補足
+- `<pm>` は lockfile が示すパッケージマネージャ。
 - まず `package.json` の `scripts` を見て、定義されている script 名（`lint` / `typecheck` / `check` / `test` / `format`）を使う。書き込み型の script は手順 4 のとおり非破壊の同等コマンドに置き換える。
 - `biome.json` があれば lint/format は `biome` に寄せる。
 
@@ -42,7 +42,7 @@ description: PR や push の前、コミットの前、または「チェック�
 | test | `uv run pytest` | ⏭️ skip | tests/ が存在しない |
 ```
 
-fail がある場合は表の下に該当エラー出力を貼る。全て pass なら「`create-pr` で PR 作成に進めます」と添える。
+チェック用スクリプトが全部をまとめて走らせる場合は、その出力から check ごとの結果を読み取って表を埋める（途中で止まって走らなかった check は、個別に実行して埋める）。fail がある場合は表の下に該当エラー出力を貼る。全て pass なら「`create-pr` で PR 作成に進めます」と添える。
 
 ## ルール・コツ
 
@@ -50,7 +50,7 @@ fail がある場合は表の下に該当エラー出力を貼る。全て pass 
 - format は基本 `--check`（破壊しない）。ユーザーが「直して」と言ったら format/lint の自動修正（`ruff check --fix`、`deno fmt`、`cargo fmt`、`<pm> run lint --fix`）を実行し、再チェックする。
 - モノレポ/ワークスペースでは、変更があったパッケージ単位で実行する。
 - 環境準備が必要な場合の例: Node 系は事前に `eval "$(mise activate bash)"` が要ることがある。失敗したらまず環境を確認する。
-- すべて pass したら、続けて `create-pr` で PR を作成できる旨を伝える。
+- 全て pass でも、それは静的なチェックの通過で、変更が動くことの確認ではない。プロジェクトに動作確認の Skill（`verify` 等）があれば、続けて使う。
 
 ## 完了条件
 
