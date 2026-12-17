@@ -111,7 +111,7 @@ Skill は Claude Code を操縦する手段の一つで、「**呼び出して�
 | **Skill** | 呼び出して使う手順 | `.claude/skills/` |
 | **CLAUDE.md** | コードから読めない事情・決まりごと（理由つき） | リポジトリ各所 |
 | **Rules** | 常に守る制約（パスでスコープ可） | `.claude/rules/` |
-| **Hook / deny ルール** | モデルの判断を介さない確実な自動化・ブロック | `.claude/settings.json` |
+| **Hook / deny ルール** | モデルの判断を介さない確実な自動化・ブロック | `.claude/settings.local.json`（git に入れない） |
 | **Subagent** | 別コンテキストで実行し結果だけ返す | `.claude/agents/` |
 
 `new-project-init` Skill は、新規プロジェクトに CLAUDE.md・Rules・hook と deny ルール・`scripts/check.sh`・CI・REVIEW.md のテンプレをまとめて撒く。守らせたいことは指示文ではなく仕組みで止める、という考え方による。
