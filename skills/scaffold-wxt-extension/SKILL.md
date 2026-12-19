@@ -33,7 +33,7 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
    ```bash
    pnpm add -D vitest jsdom @biomejs/biome
    ```
-   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.json` まで書き換えるため）。
+   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.local.json` まで書き換えうるため）。
    ```json
    {
      "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
