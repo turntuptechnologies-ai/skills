@@ -2,6 +2,12 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.14.2] - 2026-12-19
+
+### Changed
+
+- ドキュメントを、品質ゲート（`scripts/check.sh`）と設定の置き場所（各自の `.claude/settings.local.json`）の変更に合わせた。README はリポジトリ構成・Skill の追加手順・運用ルール・カタログ（`pre-pr-checks` / `new-project-init`）・参考（「Rethinking Claude Code best practices」）を更新。`new-project-init` の CLAUDE テンプレートに、各自の設定の入れ方を書く行を追加。`scaffold-cf-worker` / `scaffold-react-app` / `scaffold-wxt-extension` の Biome の説明の置き場所を直した (#146)
+
 ## [0.14.1] - 2026-12-17
 
 ### Fixed
