@@ -23,13 +23,14 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
    tmp=$(mktemp -d)
    (cd "$tmp" && pnpm dlx wxt@latest init . --template react --pm pnpm)
    touch .gitignore
-   grep -vxFf .gitignore "$tmp/.gitignore" >> .gitignore   # 土台に無い行だけ足す
+   [ -z "$(tail -c1 .gitignore)" ] || echo >> .gitignore    # 末尾に改行が無いと、最後の行とつながる
+   grep -vxFf .gitignore "$tmp/.gitignore" >> .gitignore || true   # 土台に無い行だけ足す
    rm "$tmp/.gitignore"
    [ -e README.md ] && rm "$tmp/README.md"                 # 土台の README を残す
    cp -Ri "$tmp"/. .                                       # 同名のファイルは確認なしに上書きしない
    pnpm install
    ```
-   `package.json` の `name` はテンプレート名になっているので、プロジェクト名に直す。
+   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` はテンプレート名になっているので、プロジェクト名に直す。
 2. **Tailwind v4 を追加**
    ```bash
    pnpm add tailwindcss @tailwindcss/vite

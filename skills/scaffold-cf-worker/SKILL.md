@@ -65,7 +65,7 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
      // バインディングは必要に応じて追加（下記）
    }
    ```
-5. **バインディングを足す**（使うものだけ）— D1・R2・KV・Cron 等の作り方と `wrangler.jsonc` への書き方は `wrangler` / `workers-best-practices` Skill に従う。非機密の設定は `vars`、機密は `wrangler secret put <KEY>` で入れ、`vars` には置かない。`database_id` 等の実値はプレースホルダにしてコミットしない。足したら `pnpm types` で env の型を作り直す。
+5. **バインディングを足す**（使うものだけ）— D1・R2・KV・Cron 等の作り方と `wrangler.jsonc` への書き方は `wrangler` / `workers-best-practices` Skill に従う。非機密の設定は `vars`、機密は `wrangler secret put <KEY>` で入れ、`vars` には置かない。必須の機密は、名前だけを `wrangler.jsonc` の `secrets.required` に書く（`.dev.vars` の無い CI でも型が作られるようにするため）。`database_id` 等の実値はプレースホルダにしてコミットしない。足したら `pnpm types` で env の型を作り直す。
 6. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。バインディングの有無にかかわらず、先に `pnpm types` を一度実行しておく（env とランタイムの型が無いと typecheck が落ちるため）。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）先に `pnpm format` を一度実行して書式を揃える。`types` を先頭に置くのは、`worker-configuration.d.ts` を git に入れないので、新しい clone や CI では型を作ってからでないと typecheck が落ちるため。
    ```bash
    run types pnpm types
