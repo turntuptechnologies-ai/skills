@@ -2,6 +2,32 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.15.0] - 2026-12-21
+
+Claude Opus 5.6 / Sonnet 5.6 の公式の指針に合わせて文面を見直し、全 26 Skill の点検で見つかった食い違いと、手順どおりに進まない箇所を直した。
+
+### Added
+
+- `new-project-init` — CLAUDE テンプレートに、確認の量（作業中は変更した箇所のテスト、`scripts/check.sh` は最後に 1 回。失敗の影響が大きい変更は例外）と、作業範囲（依頼の範囲外で気付いたことは報告に挙げる）の目安 (#157)
+- `skill-lint` と `templates/SKILL.md` — 文体・長さの指示は対象の文章を限定し、文法を崩して短くさせない、という基準 (#149)
+
+### Changed
+
+- `run-agent-team` — 削除された `TeamCreate` をやめ、Agent ツールに `name` を付けてチームのメンバーを起動する。Agent Teams が無効な環境では、確認で止まらずにサブエージェントで進めて報告する (#155)
+- `run-agent-team` — 委任先の報告に、行った変更の全て・失敗・仮定・未確認を含めさせる。委任先の警告は、規則ではなく確かめる対象として扱う (#149)
+- `release` — 一部だけの依頼（「CHANGELOG 更新して」等）では、その範囲で止める (#149)
+- `literature-review`・`market-research` — 検索を終える基準と、出典が 1 つしか無い場合の扱い (#149)
+- `adversarial-verify` — 「重要」を、不具合・セキュリティ問題・受け入れ条件の未達に絞り、害の無い基準違反は「軽微」にした (#149)
+- `pre-pr-checks` は scripts と CI が食い違うとき CI に合わせる。`doc-sync` は CLAUDE.md を、該当する記載があるときだけ直す。`debug-root-cause` は水平展開で見つけた箇所を一緒に直すか起票するかの基準、`repo-explainer-video` は止まる場面を明記 (#149)
+- `/compact` の要約に残す内容（hook）に、ユーザーが伝えた条件・触れたファイルのパス・実行や失敗やスキップの記録を追加。秘密情報の値は伏せる (#149)
+
+### Fixed
+
+- `scaffold-wxt-extension`・`scaffold-react-app` — `new-project-init` の後に使うと初期化が止まる問題。一時ディレクトリで作り、土台のファイルを残してルートへ移す (#153)
+- `scaffold-react-app` — `vite.config.ts` の骨子が typecheck で落ちる問題 (#153)
+- `scaffold-cf-worker` — 雛形がサブディレクトリに作られ `scripts/check.sh` から見えない問題。ルートで手で構成する手順にし、テスト用パッケージを改名後の `@cloudflare/vitest-plugin` に替えた (#153)
+- `new-project-init` — 空のリモートへの最初の push が、自分で入れた main 保護の hook に止められる問題。hook は最初の push の後に入れる (#154)
+
 ## [0.14.2] - 2026-12-19
 
 ### Changed
