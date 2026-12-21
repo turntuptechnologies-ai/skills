@@ -18,7 +18,7 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
 
 ## 手順
 
-1. **初期化** — 空ディレクトリで `deno init` するか手で `deno.json` を作る。
+1. **初期化** — プロジェクトのルートで `deno init` するか、手で `deno.json` を作る。
 2. **依存を入れる** — `deno add` で入れると、その時点の最新安定版が `deno.json` の `imports` に入る（版をここに書かないのは、古い major に固定されるのを防ぐため）。
    ```bash
    deno add npm:hono npm:drizzle-orm npm:drizzle-kit npm:postgres npm:zod jsr:@std/assert jsr:@std/testing

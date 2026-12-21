@@ -19,11 +19,19 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
 
 ## 手順
 
-1. **初期化**
+1. **初期化** — 空の一時ディレクトリで作り、プロジェクトのルートへ移す（new-project-init の土台がある場所で直接初期化すると、何も作られずに終わるか、選ぶ項目によって土台のファイルが消える・上書きされるため）。
    ```bash
-   pnpm create vite@latest . --template react-ts
+   tmp=$(mktemp -d)
+   (cd "$tmp" && pnpm create vite@latest . --template react-ts --no-interactive)
+   touch .gitignore
+   [ -z "$(tail -c1 .gitignore)" ] || echo >> .gitignore    # 末尾に改行が無いと、最後の行とつながる
+   grep -vxFf .gitignore "$tmp/.gitignore" >> .gitignore || true   # 土台に無い行だけ足す
+   rm "$tmp/.gitignore"
+   [ -e README.md ] && rm "$tmp/README.md"                 # 土台の README を残す
+   cp -Ri "$tmp"/. .                                       # 同名のファイルは確認なしに上書きしない
    pnpm install
    ```
+   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` と `index.html` の `<title>` は一時ディレクトリの名前などになっているので、プロジェクト名に直す。lint は Biome に揃えるので、雛形に別の linter（`oxlint` と `.oxlintrc.json` 等）が入っていれば外す。
 2. **Tailwind v4 を追加**
    ```bash
    pnpm add tailwindcss @tailwindcss/vite
@@ -61,7 +69,7 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    ```
 6. **`vite.config.ts` の骨子**
    ```ts
-   import { defineConfig } from 'vite';
+   import { defineConfig } from 'vitest/config'; // 'vite' から読むと test が型エラーになる
    import react from '@vitejs/plugin-react';
    import tailwindcss from '@tailwindcss/vite';
 
@@ -71,7 +79,7 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    });
    ```
    `src/test/setup.ts` に `import '@testing-library/jest-dom/vitest';` を置く（`setupFiles` が指すファイルが無いとテストが起動しないため）。
-7. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）
+7. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）先に `pnpm check:fix` を一度実行して雛形の書式を揃える。雛形のサンプルの画面・画像が lint に掛かったら、使わないものは消し、使うものは直す（ルールを緩めて通さない）。
    ```bash
    run check pnpm check
    run typecheck pnpm typecheck
