@@ -28,11 +28,11 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    - Rules は「**常に守る制約**」。CLAUDE.md（コードから読めない事情・決まりごと）とは役割が別。詳細な制約は Rules を正とし、CLAUDE.template 側では重複させない。
    - 特定パスにだけ効かせたい制約は、frontmatter に `paths:` を足してスコープする（トークン節約）。
 
-5. **守らせたいことを仕組みで止める** — 守らせたい決まりは、指示文ではなく仕組み（hook・deny ルール・CI）で止める。指示はモデルが読み飛ばしたり、長い作業の途中で要約されて消えたりするため。次の順で置く（設定ファイルへのマージを最後にするのは、先に入れると Stop hook と ask ルールが、用意途中の `scripts/check.sh` で作業を止めるため）。
+5. **守らせたいことを仕組みで止める** — 守らせたい決まりは、指示文ではなく仕組み（hook・deny ルール・CI）で止める。指示はモデルが読み飛ばしたり、長い作業の途中で要約されて消えたりするため。次の順で置く（設定ファイルへのマージを最後にするのは、先に入れると Stop hook と ask ルールが、用意途中の `scripts/check.sh` で作業を止め、PreToolUse hook が手順 6 の最初の main の push を止めるため）。
    1. 同梱の [`scripts/check.sh`](scripts/check.sh) を対象プロジェクトの `scripts/check.sh` にコピーし、そのプロジェクトのチェックのコマンドに書き換える（受け入れテストもテストに含める）。コピーしたら `chmod +x scripts/check.sh` で実行権を付け、`git ls-files -s scripts/check.sh` が `100755` になっていることを確かめる（実行権が無いと、Stop hook は黙って何もせず、CI は Permission denied で落ちる）。Stop hook・CI・`pre-pr-checks` が同じものを呼ぶ。2 分を超える遅いチェックは入れず、CI の別 job にする（Stop hook のたびに走るため）。置いたら一度実行して、今のコードで通ることを確かめる。続けて `scaffold-*` Skill で雛形を作る場合は、中身はその Skill がその stack のコマンドで埋めるので、ここでは例の行を消して（チェックが 1 つも無ければ「すべて合格」で終わる）実行権を付けるまでにし、通ることの確認は scaffold の後に行う（雛形の前はチェックするコードが無く、例の行を残すと scaffold の前に終えたときに Stop hook が落ちるため）。
    2. 同梱の [`ci/ci.yml`](ci/ci.yml) を `.github/workflows/ci.yml` にコピーし、言語のセットアップを足す。job に条件を付けず、全 PR で `scripts/check.sh` と PR タイトルの検査を走らせる。
    3. 同梱の [`REVIEW.template.md`](REVIEW.template.md) を `REVIEW.md` にコピーし、そのプロジェクトで問題になることを埋める（`run-agent-team` の最終チェックや `/code-review` が従う基準）。
-   4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.local.json` にマージする（`permissions` と `hooks` の配列には要素を足す）。中身は、main への直接 push を止める PreToolUse hook、終えようとするたびに `scripts/check.sh` を走らせて失敗なら差し戻す Stop hook、deny / ask のルール。
+   4. 最後に（新しいプロジェクトでは、手順 6 の初期コミットと最初の push を済ませてから）、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.local.json` にマージする（`permissions` と `hooks` の配列には要素を足す）。中身は、main への直接 push を止める PreToolUse hook、終えようとするたびに `scripts/check.sh` を走らせて失敗なら差し戻す Stop hook、deny / ask のルール。
    - 設定は git に入れない（`.claude/settings.json` も `.claude/settings.local.json` も `.gitignore` に入れる）。リポジトリを公開するかどうかに関わらない。git に入れた設定は、clone や pull をした全員の手元で hook を走らせ、permissions も効かせるので、書き込み権限を持つ誰かが中身を書き換えれば、それを pull した人の手元でそのコマンドが走る経路になり、各自の作業の仕方も勝手に変わるため。各自が snippet を自分の `.claude/settings.local.json` にマージする（その手順は README か CLAUDE.md に 1 行書く）。全員に効かせたい保証は、誰の手元でも動かない CI（`scripts/check.sh`）とブランチ保護が担う。
    - deny は `sudo` と、仕組みそのもの（`.claude/settings.json`・`.claude/settings.local.json`・`.claude/hooks/`）の書き換えを止める。Claude 自身が書き換えて抜け道を作れないようにするためで、設定を変えたいときは人が手で編集する。ask は依頼されて行うこともある操作（force push・`git reset --hard`・CI 設定・受け入れテスト・`scripts/check.sh` の編集）で、毎回確認を求める。
    - PreToolUse hook の判定はコマンドに直接書いてあり、外部スクリプトを呼ばない。`$CLAUDE_PROJECT_DIR/...` で外部スクリプトを呼ぶと、親ディレクトリで起動してから移動したセッションでは見つからず、ガードが黙って外れるため。Stop hook は `$CLAUDE_PROJECT_DIR/scripts/check.sh` を呼ぶので、プロジェクトのルートで起動したセッションでだけ効く（ルート以外で起動すると何もしない。今いる別のリポジトリのスクリプトは実行しない）。
@@ -40,8 +40,9 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    - **既存のプロジェクトに仕組みだけ入れる場合**は、この手順 5 だけを使う。既存の `.claude/settings.local.json` は上書きせず、`permissions` と `hooks` の配列に要素を足す形でマージし（`.claude/settings.json` が既に git に入っているなら、配るのをやめるかはユーザーに確認する）、同じ役割の hook が既にあれば重ねずにどちらかに寄せる。既存の CI やチェックのコマンドがあれば、`scripts/check.sh` からそれを呼ぶ形にして入口を 1 つにする（CI と Stop hook と手元で同じチェックを走らせるため）。`scripts/check.sh` が今のコードで通ることを確かめてから設定ファイルにマージする（通らないまま Stop hook を入れると、毎回差し戻されて作業が進まないため）。
 
 6. **Git/GitHub をセットアップする**
-   - `git init` → 初期コミット。デフォルトブランチは `main`。
-   - リモートを作る場合は希望の可視性で（迷うなら **private 始まり**を推奨。公開は準備が整ってから）。
+   - `git init -b main` → 初期コミット。
+   - リモートを作る場合は希望の可視性で（迷うなら **private 始まり**を推奨。公開は準備が整ってから）。空のリモートには PR の土台になる main が無いので、初期コミットだけは main に直接 push する（`gh repo create <名前> --private --source . --remote origin` → `git push -u origin main`）。以降の main への直接 push はしない。
+   - ここで手順 5.4 の設定をマージする。リモートを後で作る場合も、待たずにマージする。そのときの最初の push や、既に入っている別の hook に止められた push は、書き方を変えて通さず、ユーザーに実行してもらう。
    - リポジトリ管理者がブランチ保護を有効化する。public で公開する（または後から公開に切り替える）際は、`repo-publish-security` Skill で公開時のセキュリティ設定（secret scanning・ブランチ保護 ruleset・Actions 権限等）を点検・適用する。
 
 7. **最初の作業から運用フローに乗せる** — 以降の変更は Issue → ブランチ → PR。
@@ -75,7 +76,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 - [ ] `hooks/settings.snippet.json` の `permissions` と `hooks`（PreToolUse・Stop）を `.claude/settings.local.json` にマージし、`.claude/settings.json`・`.claude/settings.local.json` が `.gitignore` に入っている
 - [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換えて置き、実行権（`git ls-files -s` で `100755`）を確かめ、今のコードで通ることを確かめた
 - [ ] `.github/workflows/ci.yml` と `REVIEW.md` を置いた（REVIEW.md のプレースホルダは埋めるか、当てはまらない節を削除した）
-- [ ] `git init` + 初期コミット済み、デフォルトブランチが `main`
+- [ ] `git init` + 初期コミット済み、デフォルトブランチが `main`（リモートを作った場合は、リモートにも `main` がある）
 - [ ] `.env.example` に実値が入っていない / LICENSE 方針を確認した
 - [ ] public で公開する場合、`repo-publish-security` での点検・適用を実施または案内した（公開しない場合はスキップでよい）
 
