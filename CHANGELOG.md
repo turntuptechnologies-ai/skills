@@ -2,6 +2,12 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.15.1] - 2026-12-22
+
+### Fixed
+
+- `handoff` — worktree で作業していると worktree の中に引き継ぎ書を作り、worktree を消すと一緒に失われていた。保存・復元とも本体の checkout のルートの `.claude/handoff/` を使うようにし、同梱の hook（`load-handoff.sh`）も worktree では本体のルートを優先して読む（無ければ今までの場所を見る）。引き継ぎ書に作業場所のパスを書き、本体側に書けないセッションでは本体へ写すコマンドを示す。hook の試験を `scripts/test-load-handoff.sh` に置き、CI で走らせる (#160)
+
 ## [0.15.0] - 2026-12-21
 
 Claude Opus 5.6 / Sonnet 5.6 の公式の指針に合わせて文面を見直し、全 26 Skill の点検で見つかった食い違いと、手順どおりに進まない箇所を直した。
