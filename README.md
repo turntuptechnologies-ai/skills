@@ -81,7 +81,7 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 skills/           各 Skill（1 Skill = 1 ディレクトリ、SKILL.md 必須）
 hooks/            プラグイン同梱 hook（hooks.json + スクリプト）
 templates/        新規 Skill の雛形（SKILL.md）
-scripts/          品質ゲート（check.sh が入口。Skill 構造の機械検査 lint-skills.py と main 保護 hook の試験 test-main-push-guard.sh を呼ぶ。CI と手元で実行）
+scripts/          品質ゲート（check.sh が入口。Skill 構造の機械検査 lint-skills.py と hook の試験 test-*.sh を呼ぶ。CI と手元で実行）
 .github/          CI（workflows/ci.yml が scripts/check.sh と PR タイトルの検査を実行）
 .claude-plugin/   プラグイン定義（plugin.json / marketplace.json）
 ```
@@ -122,7 +122,7 @@ Skill は Claude Code を操縦する手段の一つで、「**呼び出して�
 
 | Hook | 発動 | やること |
 |---|---|---|
-| `load-handoff.sh` | SessionStart（`startup` / `clear` / `compact`。`resume` は対象外） | プロジェクトに `.claude/handoff/latest.md` があればコンテキストに自動注入（無ければ何もしない） |
+| `load-handoff.sh` | SessionStart（`startup` / `clear` / `compact`。`resume` は対象外） | プロジェクトに `.claude/handoff/latest.md` があればコンテキストに自動注入（無ければ何もしない）。git の worktree では本体の checkout のルートを優先して探す |
 | `compact-preserve.sh` | PreCompact | 要約に残すべき項目（ゴール・進捗・ユーザーが伝えた条件・触れたファイルのパス・実行と失敗の記録・決定事項・次の一手。秘密情報の値は伏せる）のガイダンスを注入 |
 
 > 表の `.claude/skills/` は standalone 配置の一般的な場所。**このリポジトリ自体は `turntup` プラグインとして配布**し、各 Skill は `skills/` 配下に置く。利用側は install 後 `/turntup:<skill>` で呼び出す（→ [インストール](#インストール)）。
