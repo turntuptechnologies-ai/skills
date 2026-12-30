@@ -2,6 +2,22 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.16.1] - 2026-12-30
+
+Claude Code の Rules を git に含めない方針にし、このリポジトリの日本語文書の文体を整えた。
+
+### Changed
+
+- `new-project-init` — Rules（`.claude/rules/`）を、設定と同じく git にコミットしない。作成するプロジェクトの `.gitignore` に `.claude/rules/` を追加し、Rules は各自が自分の `.claude/rules/` にコピーする。全員が守る規約（ブランチ名・コミット規約・ライセンス方針・秘密情報の扱い）の要点は、`CLAUDE.template.md` に記載した。`.claude/rules/` がすでに git に含まれているプロジェクトでは、管理をやめるかどうかをユーザーに確認する (#167)
+- `ja-docs-style` — 作成する `.claude/rules/docs-style.md` は git にコミットせず、規約の場所を README か CLAUDE.md に書く。すでに `.claude/rules/` を git で管理しているリポジトリでは、その運用に従う (#167)
+- `run-agent-team` / `create-pr` — Rules が git にあることを前提にした記述を変更した。繰り返し出る指摘の移し先は、CLAUDE.md・REVIEW.md・lint ルールとした (#167)
+- 全 Skill の `SKILL.md`、`templates/SKILL.md`、README — 文体を整えた。長い項目を分割し、括弧に入れていた理由を文にし、用語を規約に合わせた。`run-agent-team` の見出し「委任が割に合うとき」は「委任する条件」に変更した。Skill の `description` は変更していない (#167)
+- このリポジトリでも `.claude/rules/` を git の管理から外した (#167)
+
+### Added
+
+- `docs/STYLE.md` — このリポジトリの日本語文書の文体の規約 (#167)
+
 ## [0.16.0] - 2026-12-30
 
 日本語の技術文書の文体を整えるスキルを追加し、導入先にコピーされるテンプレートの文体を修正した。
