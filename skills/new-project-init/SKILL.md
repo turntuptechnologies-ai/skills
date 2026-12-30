@@ -27,8 +27,13 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    - Issue の進め方（委任の方針・最終チェック）を決めたら、そのセクションを追記する（`run-agent-team`）。
 
 3. **基本ファイルを用意する**
-   - `.gitignore`（言語に合わせる。生成物・`.env`・その言語の依存ディレクトリ（`node_modules`、`.venv` 等）と、`.claude/settings.json`・`.claude/settings.local.json`・`.claude/rules/` を除外。理由は手順 4 と手順 5.4）
+   - `.gitignore`
+     - 必ず入れる項目: `.env`、`.claude/settings.json`、`.claude/settings.local.json`、`.claude/rules/`。`.claude/` の 3 つの理由は、手順 4 と手順 5.4 に書いてある。
+     - 言語に合わせて入れる項目: その言語の依存ディレクトリ、ビルドの生成物、ツールのキャッシュ。例: Node は `node_modules/`・`dist/`、Python は `.venv/`・`__pycache__/`・`dist/`。
+     - 続けて `scaffold-*` Skill を使う場合、言語に合わせて入れる項目は最小限でよい。不足分は scaffold が追加する。
    - `README.md`（概要・セットアップ・使い方の骨子）
+     - 概要には、手順 1 で確認した内容を書く。
+     - セットアップと使い方には、実在するコマンドだけを書く。コードがまだない場合は、見出しを残して「未定」と書く。コマンドを推測で書かない。
    - `LICENSE`（permissive 推奨＝MIT/Apache-2.0 等）
      - public 予定の場合と、private でもライセンスが決まっている場合に作成する。private でライセンスが未定の場合は作成しない。
      - 著作権者名が分からなければ聞く。
