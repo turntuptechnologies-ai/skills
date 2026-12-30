@@ -85,7 +85,6 @@ templates/        新規 Skill の雛形（SKILL.md）
 scripts/          品質ゲート（check.sh から、Skill の構造を検査する lint-skills.py と、hook・同梱スクリプトの試験 test-*.sh を実行。CI とローカルで共通）
 .github/          CI（workflows/ci.yml が scripts/check.sh と PR タイトルの検査を実行）
 docs/             文書の規約（STYLE.md）
-.claude/rules/    このリポジトリで作業するときのルール（文書の文体）
 .claude-plugin/   プラグイン定義（plugin.json / marketplace.json）
 ```
 
@@ -103,7 +102,7 @@ PR を提出する前に、[運用ルール](#運用ルール)を確認してく
 ### 変更と配布
 
 - main への直接 push は禁止です。Issue、ブランチ、PR、マージの順に進めます。この制約は、ブランチ保護と CI で強制します。
-- このリポジトリでは、Claude Code の設定を配布しません。ローカルでも hook で直接 push を防ぎたいメンテナーは、`skills/new-project-init/hooks/settings.snippet.json` を各自の `.claude/settings.local.json` にマージしてください。
+- このリポジトリでは、Claude Code の設定と Rules を配布しません。ローカルでも hook で直接 push を防ぎたいメンテナーは、`skills/new-project-init/hooks/settings.snippet.json` を各自の `.claude/settings.local.json` にマージしてください。
 - マージしただけでは、変更は利用者に配布されません。プラグインは `plugin.json` の version 単位で配布されます。`release` で version の更新、タグ、GitHub Release の作成を行い、利用者が `/plugin marketplace update` を実行した時点で反映されます。
 
 ### Skill の書き方
