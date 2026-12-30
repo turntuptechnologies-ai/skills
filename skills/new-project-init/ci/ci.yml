@@ -1,5 +1,5 @@
-# 対象プロジェクトの .github/workflows/ci.yml に置く。
-# job「ci」を GitHub のブランチ保護の required check にする（repo-publish-security #9）。
+# このプロジェクトの CI。全 PR で scripts/check.sh と PR タイトルの検査を実行する。
+# job「ci」を GitHub のブランチ保護の required check にする。
 # job に if: やパスの絞り込みを付けない（if: で飛ばされた job は合格扱いになり、
 # paths で走らなかった check は保留のまま残ってマージを止めるため）。
 # デプロイ用の秘密情報はこの job に渡さない（PR のコードが読めてしまうため）。

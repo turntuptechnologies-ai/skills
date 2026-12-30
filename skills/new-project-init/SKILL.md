@@ -9,25 +9,30 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 
 ## 手順
 
-1. **基本情報を確認する。** プロジェクト名 / 概要 / 主要言語・フレームワーク / 公開予定（private/public）/ ライセンス / 文書とコミットに使う自然言語。不明なら聞く。自然言語は、指定がなければユーザーが依頼に使った言語にする。
+1. **基本情報を確認する。** プロジェクト名 / 概要（何を作るか、誰のどんな困りごとを解決するか）/ 主要言語・フレームワーク / 公開予定（private/public）/ ライセンス / 文書とコミットに使う自然言語。不明なら聞く。次の項目は、指定がなければ聞かずに既定値で進める。
+   - 自然言語: ユーザーが依頼に使った言語
+   - 言語のバージョン: 最新の安定版
+   - Issue の進め方（手順 2）: 決めない
+   - ライセンスや秘密情報の検査（手順 4）: 追加しない
 
 2. **CLAUDE.md を作る。** 同梱の [`CLAUDE.template.md`](CLAUDE.template.md) をコピーし、`{{ }}` プレースホルダを埋める。
    - コードを読んでも分からないことだけを書き、各項目に理由を添える。
    - 次のものは書かない。コードやフォルダ構成の説明は、更新されずに古くなる。ツールで検査できる規約（format・lint）は、lint と CI が検査する。作業の手順は、Skill に記載がある。
-   - 当てはまらないセクションは削除してよい。
+   - 当てはまらないセクションや行は削除する。たとえば、受け入れテストを使わないプロジェクトや、mise・Docker を使わないプロジェクトでは、その記述を実態に合わせて書き換えるか削除する。判断できない場合は残す。
+   - テンプレートの HTML コメントは残す。CLAUDE.md を後で編集する人への説明のためである。
    - フェーズは新規なら通常 **PROTOTYPE**。
    - Issue の進め方（委任の方針・最終チェック）を決めたら、そのセクションを追記する（`run-agent-team`）。
 
 3. **基本ファイルを用意する**
    - `.gitignore`（言語に合わせる。生成物・`.env`・その言語の依存ディレクトリ（`node_modules`、`.venv` 等）と、`.claude/settings.json`・`.claude/settings.local.json`・`.claude/rules/` を除外。理由は手順 4 と手順 5.4）
    - `README.md`（概要・セットアップ・使い方の骨子）
-   - `LICENSE`（public 予定の場合と、private でもライセンスが決まっている場合に作成する。permissive 推奨＝MIT/Apache-2.0 等。著作権者名が分からなければ聞く。private でライセンスが未定の場合は作成しない）
-   - `.env.example`（秘密情報は実値を入れない）
+   - `LICENSE`（public 予定の場合と、private でもライセンスが決まっている場合に作成する。permissive 推奨＝MIT/Apache-2.0 等。著作権者名が分からなければ聞く。本文は記憶から書かず、`gh api licenses/<キー> -q .body`（キーは `mit`、`apache-2.0` 等）で取得する。本文に `[year]` と `[fullname]` がある場合は、現在の年と著作権者名に置き換える。取得できない場合は、その旨を報告してユーザーに本文を用意してもらう。private でライセンスが未定の場合は作成しない）
+   - `.env.example`（秘密情報は実値を入れない。環境変数がまだない場合は、その旨のコメントだけを書く）
 
 4. **Rules を配置する。** 同梱の [`rules/`](rules/) を対象プロジェクトの `.claude/rules/` にコピーする。
    - `commit-conventions.md` / `license-policy.md` / `no-secrets.md` / `branching.md`。
    - Rules は、設定と同じく git にコミットしない。`.claude/rules/` を `.gitignore` に追加する。コミットした Rules は、clone や pull をした全員の Claude Code に読み込まれる。書き込み権限を持つ誰かが内容を書き換えると、pull した人の Claude Code への指示が変わるためである。
-   - Rules は、各自がこの Skill の `rules/` を自分の `.claude/rules/` にコピーする。その手順は、手順 5 の設定の手順とまとめて、README か CLAUDE.md に 1 行で書く。
+   - Rules は、各自がこの Skill の `rules/` を自分の `.claude/rules/` にコピーする。その手順は、手順 5 の設定の手順とまとめて、CLAUDE.md の「設定方法」に 1 行で書く。テンプレートの例の文言をそのまま使ってよい。この Skill をプラグインとしてインストールしていない場合は、プラグイン名を省く。
    - 全員が守る規約（コミット規約・ライセンス方針・秘密情報の扱い・プロジェクト固有の制約）は、要点を CLAUDE.md に書く。Rules は各自の Claude Code への補足であり、git に含まれないため、Rules にしか書かれていない規約を作らない。type の一覧や許可するライセンスの一覧のような細目は、Rules だけに書いてよい。
    - 同梱の CI とブランチ保護が検査するのは、PR タイトルと main への直接 push だけである。ライセンスや秘密情報も確実に検査する必要がある場合は、その検査を `scripts/check.sh` か CI に追加する。
    - 対象プロジェクトで `.claude/rules/` がすでに git に含まれている場合は、管理をやめるかどうかをユーザーに確認する。
@@ -36,7 +41,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 
 5. **制約を強制する設定を追加する。** 守らせたい制約は、指示文ではなく hook・deny ルール・CI で強制する。指示文は、モデルが読み飛ばしたり、長い作業の途中の要約で失われたりするためである。
 
-   次の順で配置する。設定ファイルへのマージは最後に行う。先に行うと、Stop hook と ask ルールが用意途中の `scripts/check.sh` で作業を止め、PreToolUse hook が手順 6 の最初の main の push を拒否するためである。
+   次の順で配置する。設定ファイルへのマージ（下の 4）は最後に行う。新しいプロジェクトでは、4 は手順 6 の中で行う。先に行うと、Stop hook と ask ルールが用意途中の `scripts/check.sh` で作業を止め、PreToolUse hook が手順 6 の最初の main の push を拒否するためである。
    1. 同梱の [`scripts/check.sh`](scripts/check.sh) を対象プロジェクトの `scripts/check.sh` にコピーし、そのプロジェクトのチェックのコマンドに書き換える。受け入れテストもテストに含める。Stop hook・CI・`pre-pr-checks` が、このスクリプトを共通で実行する。
       - `chmod +x scripts/check.sh` で実行権を付ける。実行権がないと、Stop hook は何も表示せずに終了し、CI は Permission denied で失敗する。`git ls-files -s scripts/check.sh` が `100755` になっていることは、`git add` の後に確認する。新しいプロジェクトでは、手順 6 の初期コミットのときに確認する。
       - 2 分を超える遅いチェックは含めず、CI の別 job にする。Stop hook のたびに実行されるためである。
@@ -45,13 +50,13 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
       - 続けて `scaffold-*` Skill で雛形を作成する場合は、例の行を削除し、実行権を付けるところまでを行う。チェックのコマンドは scaffold が stack に合わせて設定するので、合格の確認はその後に行う。チェックが 1 つもない状態では「すべて合格」で終了する。例の行を残すと、チェックするコードがまだないため、scaffold の前に作業を終えたときに Stop hook が失敗する。
    2. 同梱の [`ci/ci.yml`](ci/ci.yml) を `.github/workflows/ci.yml` にコピーし、言語のセットアップを追加する。チェックするコードがまだない場合は、言語のセットアップを追加せず、チェックのコマンドを設定するときに追加する。job に条件を付けず、全 PR で `scripts/check.sh` と PR タイトルの検査を実行する。
    3. 同梱の [`REVIEW.template.md`](REVIEW.template.md) を `REVIEW.md` にコピーし、そのプロジェクトで問題になることを埋める（`run-agent-team` の最終チェックや `/code-review` が従う基準）。
-   4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.local.json` にマージする。新しいプロジェクトでは、手順 6 の初期コミットと最初の push を済ませてから行う。リモートを作成しない場合は、初期コミットの後に行う。`permissions` と `hooks` の配列には要素を追加する。`//` で始まる説明用のキーはマージしない。内容は次の 3 つである。
+   4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.local.json` にマージする。新しいプロジェクトでは、手順 6 の初期コミットと最初の push を済ませてから行う。リモートを作成しない場合は、初期コミットの後に行う。`permissions` と `hooks` の配列には要素を追加する。`//` で始まる説明用のキーはマージしない。`.claude/settings.local.json` がまだない場合は、snippet から `//` で始まるキーを除いた内容で新規作成する。内容は次の 3 つである。
       - main への直接 push を拒否する PreToolUse hook
       - Claude が作業を終えようとするたびに `scripts/check.sh` を実行し、失敗したら作業を続けさせる Stop hook
       - deny / ask のルール
    - 設定は、リポジトリを公開するかどうかにかかわらず git にコミットしない。`.claude/settings.json` と `.claude/settings.local.json` の両方を `.gitignore` に追加する。
      - コミットした設定は、clone や pull をした全員のマシンで hook を実行し、permissions も適用する。書き込み権限を持つ誰かが内容を書き換えると、pull した人のマシンでそのコマンドが実行され、各自の作業環境も意図せず変わる。
-     - 設定は、各自が snippet を自分の `.claude/settings.local.json` にマージする。その手順は README か CLAUDE.md に 1 行で書く。
+     - 設定は、各自が snippet を自分の `.claude/settings.local.json` にマージする。その手順は、CLAUDE.md の「設定方法」に書く（手順 4）。
      - 全員に適用する必要がある制約は、個人の設定に依存しない CI（`scripts/check.sh`）とブランチ保護で保証する。
    - deny は、`sudo` と、設定そのもの（`.claude/settings.json`・`.claude/settings.local.json`・`.claude/hooks/`）の書き換えを拒否する。Claude が自分で制約を外せないようにするためである。設定を変更する場合は、人が編集する。
    - ask は、依頼を受けて行うこともある操作（force push・`git reset --hard`・CI 設定・受け入れテスト・`scripts/check.sh` の編集）で、毎回確認を求める。
@@ -65,7 +70,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
      - `scripts/check.sh` が現在のコードで合格することを確認してから、設定ファイルにマージする。合格しない状態で Stop hook を追加すると、毎回失敗して作業が進まないためである。
 
 6. **Git/GitHub をセットアップする**
-   - `git init -b main` → 初期コミット。`git add` の後に、`git ls-files -s scripts/check.sh` が `100755` になっていることを確認する。
+   - `git init -b main` → 初期コミット（メッセージの例: `chore: プロジェクトを初期化する`）。`git add` の後に、`git ls-files -s scripts/check.sh` が `100755` になっていることを確認する。
    - リモートを作成する場合は、希望の可視性にする。判断できない場合は private で始めることを推奨し、準備が整ってから公開する。
    - 空のリモートには PR の base になる main がないため、初期コミットだけは main に直接 push する。`gh repo create <名前> --private --source . --remote origin` の後に `git push -u origin main` を実行する。以降は main に直接 push しない。
    - ここで手順 5.4 の設定をマージする。リモートを後で作成する場合も、待たずにマージする。その場合の最初の push や、すでにある別の hook に拒否された push は、書き方を変えて実行せず、ユーザーに実行を依頼する。
@@ -97,7 +102,8 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 
 以下を全て満たしたら完了。**満たせない項目があれば、黙って省略せず理由を報告する。**
 
-- [ ] CLAUDE.md にプレースホルダ（`{{ }}`）が残っていない
+- [ ] CLAUDE.md にプレースホルダ（`{{ }}`）が残っておらず、「設定方法」に設定と Rules の導入手順を書いた
+- [ ] `README.md` を置いた
 - [ ] `.claude/rules/` に 4 ルール（commit-conventions/license-policy/no-secrets/branching）を配置し、`.claude/rules/` が `.gitignore` に入っている
 - [ ] `hooks/settings.snippet.json` の `permissions` と `hooks`（PreToolUse・Stop）を `.claude/settings.local.json` にマージし、`.claude/settings.json`・`.claude/settings.local.json` が `.gitignore` に入っている
 - [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換えて置き、実行権（`git ls-files -s` で `100755`）を確認し、今のコードで通ることを確認した（チェックするコードがまだない場合は、例の行を削除して「すべて合格」で終了することを確認し、チェックが未設定であることを報告した）
