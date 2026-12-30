@@ -11,14 +11,17 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 
 1. **基本情報を確認する。** プロジェクト名 / 概要（何を作るか、誰のどんな困りごとを解決するか）/ 主要言語・フレームワーク / 公開予定（private/public）/ ライセンス / 文書とコミットに使う自然言語。不明なら聞く。次の項目は、指定がなければ聞かずに既定値で進める。
    - 自然言語: ユーザーが依頼に使った言語
-   - 受け入れテスト・mise・Docker を使うかどうか: 聞かない。使わないと分かっている場合だけ、手順 2 で記述を変更する
+   - ツールとサービスの用意の仕方（mise、Docker など）: 書かない。ユーザーが指定した場合だけ、CLAUDE.md に書く
+   - 受け入れテストを使うかどうか: 聞かない。使わないと分かっている場合だけ、手順 2 で記述を変更する
    - Issue の進め方（手順 2）: 決めない
    - ライセンスや秘密情報の検査（手順 4）: 追加しない
+   - `REVIEW.md` のプロジェクト固有の項目（手順 5）: 書かない。テンプレートの指示に従って、該当する行と節を削除する
 
 2. **CLAUDE.md を作る。** 同梱の [`CLAUDE.template.md`](CLAUDE.template.md) をコピーし、`{{ }}` プレースホルダを埋める。
    - コードを読んでも分からないことだけを書き、各項目に理由を添える。
    - 次のものは書かない。コードやフォルダ構成の説明は、更新されずに古くなる。ツールで検査できる規約（format・lint）は、lint と CI が検査する。作業の手順は、Skill に記載がある。
-   - 当てはまらないセクションや行は削除する。たとえば、受け入れテストを使わないプロジェクトや、mise・Docker を使わないプロジェクトでは、その記述を実態に合わせて書き換えるか削除する。判断できない場合は残す。
+   - 当てはまらないセクションや行は削除する。たとえば、受け入れテストを使わないプロジェクトでは、その記述を実態に合わせて書き換えるか削除する。判断できない場合は残す。
+   - システムにインストールしないという規則（sudo や apt を使わない）は、どのプロジェクトでも残す。ツールとサービスの用意の仕方は、ユーザーが指定した場合だけ書き、指定がなければその文を削除する。mise の `mise.toml` や Docker の `docker-compose.yaml` は、この Skill では作成しない。ツールやサービスを追加するときに作成する。
    - テンプレートの HTML コメントは残す。CLAUDE.md を後で編集する人への説明のためである。
    - フェーズは新規なら通常 **PROTOTYPE**。
    - Issue の進め方（委任の方針・最終チェック）を決めたら、そのセクションを追記する（`run-agent-team`）。
@@ -26,7 +29,11 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 3. **基本ファイルを用意する**
    - `.gitignore`（言語に合わせる。生成物・`.env`・その言語の依存ディレクトリ（`node_modules`、`.venv` 等）と、`.claude/settings.json`・`.claude/settings.local.json`・`.claude/rules/` を除外。理由は手順 4 と手順 5.4）
    - `README.md`（概要・セットアップ・使い方の骨子）
-   - `LICENSE`（public 予定の場合と、private でもライセンスが決まっている場合に作成する。permissive 推奨＝MIT/Apache-2.0 等。著作権者名が分からなければ聞く。本文は記憶から書かず、`gh api licenses/<キー> -q .body`（キーは `mit`、`apache-2.0` 等）で取得する。本文に `[year]` と `[fullname]` がある場合は、現在の年と著作権者名に置き換える。取得できない場合は、その旨を報告してユーザーに本文を用意してもらう。private でライセンスが未定の場合は作成しない）
+   - `LICENSE`（permissive 推奨＝MIT/Apache-2.0 等）
+     - public 予定の場合と、private でもライセンスが決まっている場合に作成する。private でライセンスが未定の場合は作成しない。
+     - 著作権者名が分からなければ聞く。
+     - 本文は記憶から書かず、`gh api licenses/<キー> -q .body`（キーは `mit`、`apache-2.0` 等）で取得する。本文に `[year]` と `[fullname]` がある場合は、現在の年と著作権者名に置き換える。
+     - 取得できない場合は、その旨を報告してユーザーに本文を用意してもらう。
    - `.env.example`（秘密情報は実値を入れない。環境変数がまだない場合は、その旨のコメントだけを書く）
 
 4. **Rules を配置する。** 同梱の [`rules/`](rules/) を対象プロジェクトの `.claude/rules/` にコピーする。
@@ -59,7 +66,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
      - 設定は、各自が snippet を自分の `.claude/settings.local.json` にマージする。その手順は、CLAUDE.md の「設定方法」に書く（手順 4）。
      - 全員に適用する必要がある制約は、個人の設定に依存しない CI（`scripts/check.sh`）とブランチ保護で保証する。
    - deny は、`sudo` と、設定そのもの（`.claude/settings.json`・`.claude/settings.local.json`・`.claude/hooks/`）の書き換えを拒否する。Claude が自分で制約を外せないようにするためである。設定を変更する場合は、人が編集する。
-   - ask は、依頼を受けて行うこともある操作（force push・`git reset --hard`・CI 設定・受け入れテスト・`scripts/check.sh` の編集）で、毎回確認を求める。
+   - ask は、依頼を受けて行うこともある操作（force push・`git reset --hard`・CI 設定・受け入れテスト・`scripts/check.sh` の編集）で、毎回確認を求める。受け入れテストを使わないプロジェクトでも、`tests/acceptance/` の ask ルールは残してよい。`tests/acceptance/` 配下を編集しない限り、確認は表示されない。
    - PreToolUse hook の判定はコマンドに直接記述し、外部スクリプトを呼び出さない。`$CLAUDE_PROJECT_DIR/...` の外部スクリプトを使うと、親ディレクトリで起動してから移動したセッションではスクリプトが見つからず、警告なしに制約が無効になるためである。
    - Stop hook は `$CLAUDE_PROJECT_DIR/scripts/check.sh` を実行するため、プロジェクトのルートで起動したセッションでだけ有効になる。ルート以外で起動した場合は何もしない。そのとき作業している別のリポジトリのスクリプトも実行しない。
    - deny ルールと hook はコマンドの文字列で照合するため、書き方によっては検出できない。設定ファイルへの deny が拒否するのも Edit ツールによる書き換えだけで、`sed -i`・`cp`・スクリプトによる書き換えは拒否しない。目的は誤操作の防止であり、意図的な回避は防げない。最終的な保証は GitHub のブランチ保護と CI で行う。
@@ -74,7 +81,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    - リモートを作成する場合は、希望の可視性にする。判断できない場合は private で始めることを推奨し、準備が整ってから公開する。
    - 空のリモートには PR の base になる main がないため、初期コミットだけは main に直接 push する。`gh repo create <名前> --private --source . --remote origin` の後に `git push -u origin main` を実行する。以降は main に直接 push しない。
    - ここで手順 5.4 の設定をマージする。リモートを後で作成する場合も、待たずにマージする。その場合の最初の push や、すでにある別の hook に拒否された push は、書き方を変えて実行せず、ユーザーに実行を依頼する。
-   - リポジトリ管理者がブランチ保護を有効にする。public で公開する場合や、後から公開に切り替える場合は、`repo-publish-security` Skill で公開時のセキュリティ設定（secret scanning・ブランチ保護 ruleset・Actions 権限等）を点検・適用する。
+   - リポジトリ管理者がブランチ保護を有効にする。リモートを作成しない場合は、ブランチ保護が未設定であることを完了の報告に書き、リモートを作成するときに有効にするよう案内する。public で公開する場合や、後から公開に切り替える場合は、`repo-publish-security` Skill で公開時のセキュリティ設定（secret scanning・ブランチ保護 ruleset・Actions 権限等）を点検・適用する。
 
 7. **最初の作業から運用フローに従う。** 以降の変更は、Issue、ブランチ、PR の順に進める。
    品質チェックは `pre-pr-checks`、PR 作成は `create-pr` Skill を使う。
@@ -90,7 +97,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 - **REVIEW.md** = コードレビューの基準。
 - **Skill**（`pre-pr-checks` / `create-pr` / `scaffold-*`）= 呼び出して使う手順。
 
-補足: フェーズ制（PROTOTYPE→STABLE）、環境ルール（sudo 不使用・mise・Docker）は CLAUDE.template に含む。
+補足: フェーズ制（PROTOTYPE→STABLE）、環境ルール（sudo を使わず、システムにインストールしない）は CLAUDE.template に含む。
 
 ## ルール・コツ
 
@@ -106,9 +113,10 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 - [ ] `README.md` を置いた
 - [ ] `.claude/rules/` に 4 ルール（commit-conventions/license-policy/no-secrets/branching）を配置し、`.claude/rules/` が `.gitignore` に入っている
 - [ ] `hooks/settings.snippet.json` の `permissions` と `hooks`（PreToolUse・Stop）を `.claude/settings.local.json` にマージし、`.claude/settings.json`・`.claude/settings.local.json` が `.gitignore` に入っている
-- [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換えて置き、実行権（`git ls-files -s` で `100755`）を確認し、今のコードで通ることを確認した（チェックするコードがまだない場合は、例の行を削除して「すべて合格」で終了することを確認し、チェックが未設定であることを報告した）
+- [ ] `scripts/check.sh` を置き、実行権（`git ls-files -s` で `100755`）を確認した
+- [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換え、今のコードで通ることを確認した。チェックするコードがまだない場合は、例の行を削除して「すべて合格」で終了することを確認し、チェックが未設定であることを報告した
 - [ ] `.github/workflows/ci.yml` と `REVIEW.md` を置いた（REVIEW.md のプレースホルダは埋めるか、当てはまらない節や行を削除した）
-- [ ] `git init` + 初期コミット済み、デフォルトブランチが `main`（リモートを作った場合は、リモートにも `main` がある）
+- [ ] `git init` + 初期コミット済み、デフォルトブランチが `main`（リモートを作った場合は、リモートにも `main` がある。作っていない場合は、ブランチ保護が未設定であることを報告した）
 - [ ] `.env.example` に実値が入っていない / LICENSE 方針を確認した（作成する条件に当てはまる場合は `LICENSE` を置いた）
 - [ ] public で公開する場合、`repo-publish-security` での点検・適用を実施または案内した（公開しない場合はスキップでよい）
 
