@@ -12,7 +12,7 @@ src レイアウトの Python プロジェクトを雛形生成する。
 - Python **3.12+**、パッケージ管理 **uv**、ビルド **hatchling**
 - レイアウト: **src/**（`src/<pkg>/`）
 - lint/format: **ruff**、型チェック: **mypy（strict）**、テスト: **pytest**（+`pytest-asyncio`）
-- よく足すもの: `click`(CLI) / `pydantic` / `fastapi`+`uvicorn` / `sqlalchemy`(async)+`alembic` / `httpx` / `pyyaml`
+- よく追加するもの: `click`(CLI) / `pydantic` / `fastapi`+`uvicorn` / `sqlalchemy`(async)+`alembic` / `httpx` / `pyyaml`
 
 ## 手順
 
@@ -27,7 +27,7 @@ src レイアウトの Python プロジェクトを雛形生成する。
    uv add sqlalchemy aiosqlite alembic          # DB を使うなら（PostgreSQL は asyncpg）
    uv add --dev ruff mypy pytest pytest-asyncio
    ```
-3. **`pyproject.toml` に設定を足す**
+3. **`pyproject.toml` に設定を追加する**
    ```toml
    [project.scripts]
    <pkg> = "<pkg>.cli:main"        # CLI なら

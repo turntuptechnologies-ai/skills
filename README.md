@@ -130,7 +130,7 @@ Skill は、Claude Code の動作を制御する手段の 1 つで、呼び出�
 |---|---|---|
 | **Skill** | 呼び出して使う手順 | `.claude/skills/` |
 | **CLAUDE.md** | コードから読み取れない事情とルール、およびその理由 | リポジトリ各所 |
-| **Rules** | 常に守る制約。パスで適用範囲を限定できる | `.claude/rules/` |
+| **Rules** | 常に守る制約。パスで適用範囲を限定できる | `.claude/rules/`（git にコミットしない） |
 | **Hook / deny ルール** | モデルの判断を介さない、確実な自動化・ブロック | `.claude/settings.local.json`（git にコミットしない） |
 | **Subagent** | 別のコンテキストで実行し、結果だけを返す | `.claude/agents/` |
 

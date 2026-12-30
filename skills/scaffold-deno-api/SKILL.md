@@ -24,7 +24,7 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
    deno add npm:hono npm:drizzle-orm npm:drizzle-kit npm:postgres npm:zod jsr:@std/assert jsr:@std/testing
    deno add npm:@hono/zod-openapi npm:@hono/swagger-ui   # OpenAPI を出すなら
    ```
-   サブパス（`drizzle-orm/pg-core`・`drizzle-orm/postgres-js`）の import が解決できなければ、`imports` にそのサブパスの行を同じ版で足す。
+   サブパス（`drizzle-orm/pg-core`・`drizzle-orm/postgres-js`）の import が解決できなければ、`imports` にそのサブパスの行を同じ版で追加する。
    インストール後に、`deno.json` に次の設定を追加する。`lock.frozen` を先に設定すると、`deno add` が lockfile を更新できないためである。後から依存を追加するときは `deno add --frozen=false` を使う。`fmt.exclude` は、new-project-init が配置する Markdown と `.claude/` を整形の検査から除外する設定である。
    ```jsonc
    {

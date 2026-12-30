@@ -29,7 +29,7 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
    ```
    - `src/index.ts` に、Hono の app を `export default` する最小の Worker を置く（`new Hono<{ Bindings: Env }>()`）。
    - `tsconfig.json` は `strict`・`noEmit`・`skipLibCheck`、`module: ESNext`、`moduleResolution: bundler` とし、`types` に `./worker-configuration.d.ts`（`pnpm types` が作る型）を入れる。
-   - `.gitignore` に `node_modules/`・`.wrangler/`・`.dev.vars*`・`worker-configuration.d.ts` のうち無いものを足す。
+   - `.gitignore` に `node_modules/`・`.wrangler/`・`.dev.vars*`・`worker-configuration.d.ts` のうち無いものを追加する。
 2. **lint/test を追加**
    ```bash
    pnpm add -D @biomejs/biome vitest @cloudflare/vitest-plugin

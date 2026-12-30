@@ -79,7 +79,7 @@ CI を required status check にする場合（#9）の追加 rule（`context` �
   "strict_required_status_checks_policy": false}}
 ```
 
-新規作成ならこれを JSON B の `rules` に含めて POST する。**既存 ruleset への追加は POST を再実行しない**（重複 ruleset ができる）。`gh api repos/{owner}/{repo}/rulesets --jq '.[].id'` で id を取り、rule を足した ruleset 全体を `gh api -X PUT repos/{owner}/{repo}/rulesets/<id> --input -` で送り直す。
+新規作成ならこれを JSON B の `rules` に含めて POST する。**既存 ruleset への追加は POST を再実行しない**（重複 ruleset ができる）。`gh api repos/{owner}/{repo}/rulesets --jq '.[].id'` で id を取り、rule を追加した ruleset 全体を `gh api -X PUT repos/{owner}/{repo}/rulesets/<id> --input -` で送り直す。
 
 ## 出力フォーマット（点検結果）
 
@@ -89,7 +89,7 @@ CI を required status check にする場合（#9）の追加 rule（`context` �
 | デフォルトブランチ保護 ruleset | 基本 | なし | 不足 |
 | Dependabot security updates | 推奨 | disabled | 見送り（単発デモのため） |
 
-判定は OK / 不足 / 見送り（理由付き）/ 対象外（理由付き）の 4 値。適用後は「適用結果」列を足して再掲する。
+判定は OK / 不足 / 見送り（理由付き）/ 対象外（理由付き）の 4 値。適用後は「適用結果」列を追加して再掲する。
 
 ## ルール・コツ
 

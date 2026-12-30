@@ -30,12 +30,12 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
    cp -Ri "$tmp"/. .                                       # 同名のファイルは確認なしに上書きしない
    pnpm install
    ```
-   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` はテンプレート名になっているので、プロジェクト名に直す。
+   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` はテンプレート名になっているので、プロジェクト名に変更する。
 2. **Tailwind v4 を追加**
    ```bash
    pnpm add tailwindcss @tailwindcss/vite
    ```
-   `wxt.config.ts` の vite plugins に `tailwindcss()` を足し、エントリ CSS に `@import "tailwindcss";` を書く。
+   `wxt.config.ts` の vite plugins に `tailwindcss()` を追加し、エントリ CSS に `@import "tailwindcss";` を書く。
 3. **Vitest と Biome を追加**
    ```bash
    pnpm add -D vitest jsdom @biomejs/biome
@@ -95,7 +95,7 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
 
 - **権限は最小限に。** `permissions` / `host_permissions` は必要なものだけ。`<all_urls>` は避ける。
 - エントリポイントは `entrypoints/`（`popup`, `content`, `background` 等）。UI は React コンポーネントで作る。
-- `postinstall: wxt prepare` を入れると型生成が走り、初回 clone 後の型エラーを防げる。
+- `postinstall: wxt prepare` を追加すると型生成が実行され、初回 clone 後の型エラーを防げる。
 - Firefox 配布も視野なら `build:firefox` / `zip:firefox` も用意する。
 
 ## 完了条件

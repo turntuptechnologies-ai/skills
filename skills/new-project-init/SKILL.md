@@ -19,15 +19,18 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    - Issue の進め方（委任の方針・最終チェック）を決めたら、そのセクションを追記する（`run-agent-team`）。
 
 3. **基本ファイルを用意する**
-   - `.gitignore`（言語に合わせる。生成物・`.env`・`node_modules` 等と、`.claude/settings.json`・`.claude/settings.local.json` を除外。理由は手順 5.4）
+   - `.gitignore`（言語に合わせる。生成物・`.env`・`node_modules` 等と、`.claude/settings.json`・`.claude/settings.local.json`・`.claude/rules/` を除外。理由は手順 4 と手順 5.4）
    - `README.md`（概要・セットアップ・使い方の骨子）
    - `LICENSE`（public 予定なら。permissive 推奨＝MIT/Apache-2.0 等）
    - `.env.example`（秘密情報は実値を入れない）
 
 4. **Rules を配置する。** 同梱の [`rules/`](rules/) を対象プロジェクトの `.claude/rules/` にコピーする。
    - `commit-conventions.md` / `license-policy.md` / `no-secrets.md` / `branching.md`。
-   - Rules は「**常に守る制約**」。CLAUDE.md（コードから読めない事情・決まりごと）とは役割が別。詳細な制約は Rules を正とし、CLAUDE.template 側では重複させない。
-   - 特定パスにだけ効かせたい制約は、frontmatter に `paths:` を足してスコープする（トークン節約）。
+   - Rules は、設定と同じく git にコミットしない。`.claude/rules/` を `.gitignore` に追加する。コミットした Rules は、clone や pull をした全員の Claude Code に読み込まれる。書き込み権限を持つ誰かが内容を書き換えると、pull した人の Claude Code への指示が変わるためである。
+   - Rules は、各自がこの Skill の `rules/` を自分の `.claude/rules/` にコピーする。その手順は README か CLAUDE.md に 1 行で書く。
+   - 全員に適用する必要がある制約は、個人の Rules に依存しない CI（PR タイトルの検査等）とブランチ保護で保証する。
+   - Rules は「**常に守る制約**」。CLAUDE.md（コードから読めない事情・決まりごと）とは役割が別。詳細な制約は Rules に書き、CLAUDE.template 側では重複させない。
+   - 特定のパスにだけ適用する制約は、frontmatter に `paths:` を追加して範囲を限定する（トークン節約）。
 
 5. **制約を強制する設定を追加する。** 守らせたい制約は、指示文ではなく hook・deny ルール・CI で強制する。指示文は、モデルが読み飛ばしたり、長い作業の途中の要約で失われたりするためである。
 
@@ -37,7 +40,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
       - 2 分を超える遅いチェックは含めず、CI の別 job にする。Stop hook のたびに実行されるためである。
       - 配置したら一度実行し、現在のコードで合格することを確認する。
       - 続けて `scaffold-*` Skill で雛形を作成する場合は、例の行を削除し、実行権を付けるところまでを行う。チェックのコマンドは scaffold が stack に合わせて設定するので、合格の確認はその後に行う。チェックが 1 つもない状態では「すべて合格」で終了する。例の行を残すと、チェックするコードがまだないため、scaffold の前に作業を終えたときに Stop hook が失敗する。
-   2. 同梱の [`ci/ci.yml`](ci/ci.yml) を `.github/workflows/ci.yml` にコピーし、言語のセットアップを足す。job に条件を付けず、全 PR で `scripts/check.sh` と PR タイトルの検査を実行する。
+   2. 同梱の [`ci/ci.yml`](ci/ci.yml) を `.github/workflows/ci.yml` にコピーし、言語のセットアップを追加する。job に条件を付けず、全 PR で `scripts/check.sh` と PR タイトルの検査を実行する。
    3. 同梱の [`REVIEW.template.md`](REVIEW.template.md) を `REVIEW.md` にコピーし、そのプロジェクトで問題になることを埋める（`run-agent-team` の最終チェックや `/code-review` が従う基準）。
    4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.local.json` にマージする。新しいプロジェクトでは、手順 6 の初期コミットと最初の push を済ませてから行う。`permissions` と `hooks` の配列には要素を追加する。内容は次の 3 つである。
       - main への直接 push を拒否する PreToolUse hook
@@ -73,7 +76,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 この Skill が配置するものは、Claude Code の操縦手段ごとに役割が分かれている（[参考](../../README.md#参考--references)）。
 
 - **CLAUDE.md**（`CLAUDE.template.md`）= コードから読めない事情・フェーズ・決まりごと（理由つき）。常時ロード。
-- **Rules**（`rules/`）= 常に守る制約（Conventional Commits / ライセンス / 秘密情報 / ブランチ運用）。必要時ロード、`paths:` でスコープ可。
+- **Rules**（`rules/`）= 常に守る制約（Conventional Commits / ライセンス / 秘密情報 / ブランチ運用）。必要時ロード、`paths:` でスコープ可。git にはコミットしない。
 - **Hook と deny ルール**（`hooks/settings.snippet.json`）= モデルの判断を介さず、確実に防ぐ操作（main への直接 push、品質ゲートを通さない終了、設定の書き換え、sudo）。
 - **CI**（`ci/ci.yml`）と **`scripts/check.sh`** = 品質ゲートの唯一の入口。ローカルでも PR でも同じチェックを実行する。
 - **REVIEW.md** = コードレビューの基準。
@@ -92,7 +95,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 以下を全て満たしたら完了。**満たせない項目があれば、黙って省略せず理由を報告する。**
 
 - [ ] CLAUDE.md にプレースホルダ（`{{ }}`）が残っていない
-- [ ] `.claude/rules/` に 4 ルール（commit-conventions/license-policy/no-secrets/branching）を配置した
+- [ ] `.claude/rules/` に 4 ルール（commit-conventions/license-policy/no-secrets/branching）を配置し、`.claude/rules/` が `.gitignore` に入っている
 - [ ] `hooks/settings.snippet.json` の `permissions` と `hooks`（PreToolUse・Stop）を `.claude/settings.local.json` にマージし、`.claude/settings.json`・`.claude/settings.local.json` が `.gitignore` に入っている
 - [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換えて置き、実行権（`git ls-files -s` で `100755`）を確認し、今のコードで通ることを確認した
 - [ ] `.github/workflows/ci.yml` と `REVIEW.md` を置いた（REVIEW.md のプレースホルダは埋めるか、当てはまらない節を削除した）

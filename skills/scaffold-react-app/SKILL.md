@@ -31,12 +31,12 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    cp -Ri "$tmp"/. .                                       # 同名のファイルは確認なしに上書きしない
    pnpm install
    ```
-   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` と `index.html` の `<title>` は一時ディレクトリの名前などになっているので、プロジェクト名に直す。lint は Biome に揃えるので、雛形に別の linter（`oxlint` と `.oxlintrc.json` 等）が入っていれば外す。
+   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` と `index.html` の `<title>` は一時ディレクトリの名前などになっているので、プロジェクト名に変更する。lint は Biome に揃えるので、雛形に別の linter（`oxlint` と `.oxlintrc.json` 等）が入っていれば外す。
 2. **Tailwind v4 を追加**
    ```bash
    pnpm add tailwindcss @tailwindcss/vite
    ```
-   `vite.config.ts` の plugins に `tailwindcss()` を足し、エントリ CSS に `@import "tailwindcss";`。
+   `vite.config.ts` の plugins に `tailwindcss()` を追加し、エントリ CSS に `@import "tailwindcss";`。
 3. **ルーティング / データ取得（必要に応じて）**
    ```bash
    pnpm add react-router-dom
