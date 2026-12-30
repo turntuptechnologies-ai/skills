@@ -84,6 +84,8 @@ hooks/            プラグイン同梱 hook（hooks.json + スクリプト）
 templates/        新規 Skill の雛形（SKILL.md）
 scripts/          品質ゲート（check.sh から、Skill の構造を検査する lint-skills.py と、hook・同梱スクリプトの試験 test-*.sh を実行。CI とローカルで共通）
 .github/          CI（workflows/ci.yml が scripts/check.sh と PR タイトルの検査を実行）
+docs/             文書の規約（STYLE.md）
+.claude/rules/    このリポジトリで作業するときのルール（文書の文体）
 .claude-plugin/   プラグイン定義（plugin.json / marketplace.json）
 ```
 
@@ -106,6 +108,7 @@ PR を提出する前に、[運用ルール](#運用ルール)を確認してく
 
 ### Skill の書き方
 
+- 日本語の文体は [`docs/STYLE.md`](docs/STYLE.md) に従います。
 - 1 つの Skill に 1 つのディレクトリを使います。`SKILL.md` は必須です。
 - 組織名、内部 URL、認証情報、固有のプロジェクト名を本文に書きません。環境による違いは環境変数や引数で渡し、どの環境でも動作する状態を保ちます。
 - `description` には、いつ使うか、何をするかを具体的に書きます。Claude が Skill を使うかどうかは、この記述で決まります。
@@ -145,7 +148,7 @@ Skill は、Claude Code の動作を制御する手段の 1 つで、呼び出�
 
 ### このリポジトリでの Skill の配置
 
-上の表の `.claude/skills/` は、プラグインを使わずに Skill を配置する場合の一般的な場所です。このリポジトリは `turntup` プラグインとして配布するため、各 Skill を `skills/` に配置しています。呼び出し方は[インストール](#インストール)を参照してください。
+「[Skill と他の操縦手段](#skill-と他の操縦手段)」の表にある `.claude/skills/` は、プラグインを使わずに Skill を配置する場合の一般的な場所です。このリポジトリは `turntup` プラグインとして配布するため、各 Skill を `skills/` に配置しています。呼び出し方は[インストール](#インストール)を参照してください。
 
 ## 参考 / References
 

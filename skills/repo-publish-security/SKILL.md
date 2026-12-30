@@ -100,7 +100,7 @@ CI を required status check にする場合（#9）の追加 rule（`context` �
     - `.github/workflows/` やリリース設定を CODEOWNERS に追加し、`require_code_owner_review: true` にする
     - `required_review_thread_resolution: true`（未解決のレビューの会話が残っている場合はマージさせない）
     - #9 の `strict_required_status_checks_policy: true`（最新の main を取り込んだ状態で CI に合格させる）
-    - ruleset の `bypass_actors` は空のままにし、管理者も例外にしない
+  - 複数人でレビューする運用の場合、ruleset の `bypass_actors` は空のままにし、管理者も例外にしない。
 - #9 の required check にする CI の job は、条件（`if:` やパスの絞り込み）を付けずに全 PR で実行する。`if:` で飛ばされた job は合格として扱われてチェックをすり抜け、`paths` 等の絞り込みでワークフローごと実行されなかった check は保留のまま残ってマージできなくなるため。
 - 既に classic branch protection（`gh api repos/{owner}/{repo}/branches/<default branch>/protection`）で同等の保護がある場合、ruleset を重ねて作らない。
 - private のままでは有効にできない項目がある（secret scanning 等は private では GitHub Advanced Security 契約が必要）。private から public への切替では、切替の直後に適用する。
