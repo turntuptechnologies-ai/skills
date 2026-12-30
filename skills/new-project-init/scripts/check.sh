@@ -13,7 +13,8 @@ run() {
 }
 
 # --- プロジェクトに合わせて書き換える（例は Node/TS。format は書き込まない版を使う。
-#     受け入れテスト（tests/acceptance/）がある場合は test に含める） ---
+#     受け入れテスト（tests/acceptance/）がある場合は test に含める。
+#     チェックするコードがまだない場合は、下の 4 行を削除する） ---
 run format npm run format:check
 run lint npm run lint
 run typecheck npm run typecheck
