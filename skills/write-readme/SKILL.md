@@ -35,7 +35,7 @@ description: README を新規に作る、または既存の README を実証済�
 - **コピペで動く**ことを最優先（特に Quick start）。前提（ランタイム/バージョン/外部サービス）を省かない。
 - 秘密情報・固有情報を書かない（→ no-secrets ルール）。設定値は `.env.example` を案内。
 - 新規プロジェクトの初期 README は `new-project-init` が用意する。本 Skill はそれを充実させる/既存を整える役。
-- 書いた後の実装との追従ズレ点検は `doc-sync` に任せる。
+- 書いた後の実装との追従ズレ点検は `doc-sync` に任せる。日本語の文体の修正は `ja-docs-style` で行う。
 
 ## 完了条件
 

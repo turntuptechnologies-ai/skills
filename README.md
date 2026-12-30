@@ -67,6 +67,7 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 | 提出 | `create-pr` | Conventional Commits タイトルで PR 作成 |
 | 提出 | `pr-babysit` | PR の CI を監視し、失敗を修正して green になるまで面倒を見る |
 | ドキュメント | `write-readme` | README を実証済み構成で整備 |
+| ドキュメント | `ja-docs-style` | 日本語の技術文書の文体を整える。特徴を計測し、見本での合意と規約の作成を経て書き換え、内容が変わっていないことを照合する |
 | ドキュメント | `repo-explainer-video` | リポジトリの種類（UI アプリ / 研究論文 / ライブラリ）に合った解説動画を、長さ・対象者を相談しながら作る |
 | デザイン | `ui-desmell` | 画面の「AI が作った感じ」を機械検出と文脈の判定で洗い出し、改善前後を比べられるデザイン案を Artifacts で見せてから反映する（新規画面のデザインも） |
 | 保守 | `dependency-update` | changelog・breaking 確認つきで依存を安全に更新（選定は `library-eval`） |
@@ -81,7 +82,7 @@ install 後は `/turntup:<skill>` で呼び出す（Claude が `description` を
 skills/           各 Skill（1 Skill = 1 ディレクトリ、SKILL.md 必須）
 hooks/            プラグイン同梱 hook（hooks.json + スクリプト）
 templates/        新規 Skill の雛形（SKILL.md）
-scripts/          品質ゲート（check.sh が入口。Skill 構造の機械検査 lint-skills.py と hook の試験 test-*.sh を呼ぶ。CI と手元で実行）
+scripts/          品質ゲート（check.sh が入口。Skill 構造の機械検査 lint-skills.py と hook と同梱スクリプトの試験 test-*.sh を呼ぶ。CI と手元で実行）
 .github/          CI（workflows/ci.yml が scripts/check.sh と PR タイトルの検査を実行）
 .claude-plugin/   プラグイン定義（plugin.json / marketplace.json）
 ```
