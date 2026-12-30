@@ -2,6 +2,18 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.16.0] - 2026-12-30
+
+日本語の技術文書の文体を整えるスキルを追加し、導入先にコピーされるテンプレートの文体を修正した。
+
+### Added
+
+- `ja-docs-style` — 日本語の技術文書の執筆と、既存の文書の文体の修正を行う。修正は、特徴の計測、見本での合意、規約（`STYLE.md`）と用語の対応表の作成、書き換え、元の文書との照合の順に進める。計測と、書き換え前後の数値・コード・URL の比較を行う `docstyle.py` を同梱する (#164)
+
+### Changed
+
+- `new-project-init` / `write-readme` — 導入先にコピーされるテンプレート（`CLAUDE.template.md`、`REVIEW.template.md`、`rules/`、`README.template.md`）の文体を整えた。括弧に入れていた理由を文にし、「手元」「走らせる」などを一般的な技術用語に変更した。規則の内容は変わらない (#165)
+
 ## [0.15.1] - 2026-12-22
 
 ### Fixed
