@@ -2,6 +2,13 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.16.4] - 2026-12-30
+
+### Fixed
+
+- `new-project-init` — `.gitignore` に必ず入れる項目と、言語に合わせて入れる項目を分けて書き、Node と Python の例を追加した。`scaffold-*` Skill を続けて使う場合は、言語ごとの項目は最小限でよい (#177, #178)
+- `new-project-init` — README のセットアップと使い方には、実在するコマンドだけを書く。コードがまだない場合は、見出しを残して「未定」と書く (#177, #178)
+
 ## [0.16.3] - 2026-12-30
 
 `new-project-init` が作成する CLAUDE.md から、特定のツールの利用を前提にした記述をなくした。
