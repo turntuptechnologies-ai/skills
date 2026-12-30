@@ -9,7 +9,7 @@ description: 変更をプルリクエスト(PR)として作成・提出すると
 
 ## 手順
 
-1. **作業ブランチにいることを確認する。** デフォルトブランチ（`main`/`master`）にいる場合はブランチを作成する。名前は、リポジトリの規約（`.claude/rules/branching.md` 等）があればそれに従い、なければ `<type>/<short-desc>`（例: `feat/login-form`, `fix/null-crash`）にする。すでに作業ブランチにいる場合は、そのまま使う。
+1. **作業ブランチにいることを確認する。** デフォルトブランチ（`main`/`master`）にいる場合はブランチを作成する。名前は、リポジトリの規約（CLAUDE.md、各自の `.claude/rules/branching.md` 等）があればそれに従い、なければ `<type>/<short-desc>`（例: `feat/login-form`, `fix/null-crash`）にする。すでに作業ブランチにいる場合は、そのまま使う。
 2. **関連する変更だけをコミットする。** メッセージは **Conventional Commits** 形式 `<type>: <要約>`（`feat`/`fix`/`docs`/`refactor`/`test`/`chore` など）。要約は命令形・簡潔に、言語はリポジトリ/Issue の慣習に合わせる。
 3. **push して `gh pr create` で PR を作る。** タイトルも Conventional Commits 形式（例: `feat: ログインフォームを追加`）、本文は下記テンプレ。対応する Issue があれば `Closes #<N>` を入れる（merge 時に自動クローズ）。作成後、PR の URL を報告する。
 

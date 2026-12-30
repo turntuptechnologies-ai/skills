@@ -28,8 +28,10 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    - `commit-conventions.md` / `license-policy.md` / `no-secrets.md` / `branching.md`。
    - Rules は、設定と同じく git にコミットしない。`.claude/rules/` を `.gitignore` に追加する。コミットした Rules は、clone や pull をした全員の Claude Code に読み込まれる。書き込み権限を持つ誰かが内容を書き換えると、pull した人の Claude Code への指示が変わるためである。
    - Rules は、各自がこの Skill の `rules/` を自分の `.claude/rules/` にコピーする。その手順は README か CLAUDE.md に 1 行で書く。
-   - 全員に適用する必要がある制約は、個人の Rules に依存しない CI（PR タイトルの検査等）とブランチ保護で保証する。
-   - Rules は「**常に守る制約**」。CLAUDE.md（コードから読めない事情・決まりごと）とは役割が別。詳細な制約は Rules に書き、CLAUDE.template 側では重複させない。
+   - 全員が守る規約（コミット規約・ライセンス方針・秘密情報の扱い・プロジェクト固有の制約）は、要点を CLAUDE.md に書く。Rules は各自の Claude Code への補足であり、git に含まれないため、Rules にしか書かれていない規約を作らない。
+   - 同梱の CI とブランチ保護が検査するのは、PR タイトルと main への直接 push だけである。ライセンスや秘密情報も確実に検査する必要がある場合は、その検査を `scripts/check.sh` か CI に追加する。
+   - 対象プロジェクトで `.claude/rules/` がすでに git に含まれている場合は、管理をやめるかどうかをユーザーに確認する。
+   - Rules は「**常に守る制約**」。CLAUDE.md（コードから読めない事情・決まりごと）とは役割が別。
    - 特定のパスにだけ適用する制約は、frontmatter に `paths:` を追加して範囲を限定する（トークン節約）。
 
 5. **制約を強制する設定を追加する。** 守らせたい制約は、指示文ではなく hook・deny ルール・CI で強制する。指示文は、モデルが読み飛ばしたり、長い作業の途中の要約で失われたりするためである。
