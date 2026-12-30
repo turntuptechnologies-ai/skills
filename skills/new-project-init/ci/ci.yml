@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # ここに言語のセットアップと依存のインストールを足す（例: actions/setup-node と npm ci）
+      # ここに、言語のセットアップと依存のインストールを追加する
       - name: 品質ゲート
         run: scripts/check.sh
       - name: PR タイトルが Conventional Commits か
