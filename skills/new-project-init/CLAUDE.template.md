@@ -43,12 +43,12 @@
 - ブランチ名は `<type>/<説明>` の形式にする。`<type>` には、PR タイトルと揃えるため Conventional Commits の type を使う（例: `feat/login-form`）。
 - コミットメッセージと PR タイトルは Conventional Commits に従う。
 - GPL 系（GPL / AGPL / LGPL）ライセンスの依存ライブラリは追加しない。商用に転用する可能性があるためである。
-- 秘密情報をコードやコミットに含めない。設定は環境変数で扱い、コミットするのは実値を含まない `.env.example` だけにする。
+- 秘密情報をコードやコミットに含めない。設定は環境変数で扱い、コミットするのは実値を含まない `.env.example` だけにする。公開を見据え、社名・内部 URL などの固有情報も含めない。
 - Claude Code の設定（hook・deny ルール）と Rules は、git にコミットしない。設定は各自の `.claude/settings.local.json` に記載し、Rules は各自の `.claude/rules/` に配置する。コミットした設定は pull した全員のマシンでコマンドを実行し、コミットした Rules は全員の Claude Code への指示になるためである。全員に適用する必要がある制約は、CI とブランチ保護で保証する。
   - 設定方法: {{ 例: turntup プラグインの `new-project-init` Skill の `hooks/settings.snippet.json` をマージし、`rules/` を `.claude/rules/` にコピーする }}
 
 ## 言語ルール
 
-- Issue・PR・コミット等の自然言語はすべて {{ 自然言語。例: 日本語 }} で記述する。
+- Issue・PR・コミット等の自然言語はすべて{{ 自然言語。例: 日本語 }}で記述する。
 
 <!-- Issue の進め方（委任の方針・最終チェック。`run-agent-team` Skill）を決めたら、ここに追記する。 -->
