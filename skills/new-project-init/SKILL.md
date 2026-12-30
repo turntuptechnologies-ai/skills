@@ -9,7 +9,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 
 ## 手順
 
-1. **基本情報を確認する。** プロジェクト名 / 概要 / 主要言語・フレームワーク / 公開予定（private/public）/ ライセンス。不明なら聞く。
+1. **基本情報を確認する。** プロジェクト名 / 概要 / 主要言語・フレームワーク / 公開予定（private/public）/ ライセンス / 文書とコミットに使う自然言語。不明なら聞く。自然言語は、指定がなければユーザーが依頼に使った言語にする。
 
 2. **CLAUDE.md を作る。** 同梱の [`CLAUDE.template.md`](CLAUDE.template.md) をコピーし、`{{ }}` プレースホルダを埋める。
    - コードを読んでも分からないことだけを書き、各項目に理由を添える。
@@ -19,9 +19,9 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
    - Issue の進め方（委任の方針・最終チェック）を決めたら、そのセクションを追記する（`run-agent-team`）。
 
 3. **基本ファイルを用意する**
-   - `.gitignore`（言語に合わせる。生成物・`.env`・`node_modules` 等と、`.claude/settings.json`・`.claude/settings.local.json`・`.claude/rules/` を除外。理由は手順 4 と手順 5.4）
+   - `.gitignore`（言語に合わせる。生成物・`.env`・その言語の依存ディレクトリ（`node_modules`、`.venv` 等）と、`.claude/settings.json`・`.claude/settings.local.json`・`.claude/rules/` を除外。理由は手順 4 と手順 5.4）
    - `README.md`（概要・セットアップ・使い方の骨子）
-   - `LICENSE`（public 予定なら。permissive 推奨＝MIT/Apache-2.0 等）
+   - `LICENSE`（public 予定の場合と、private でもライセンスが決まっている場合に作成する。permissive 推奨＝MIT/Apache-2.0 等。著作権者名が分からなければ聞く。private でライセンスが未定の場合は作成しない）
    - `.env.example`（秘密情報は実値を入れない）
 
 4. **Rules を配置する。** 同梱の [`rules/`](rules/) を対象プロジェクトの `.claude/rules/` にコピーする。
@@ -38,13 +38,14 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 
    次の順で配置する。設定ファイルへのマージは最後に行う。先に行うと、Stop hook と ask ルールが用意途中の `scripts/check.sh` で作業を止め、PreToolUse hook が手順 6 の最初の main の push を拒否するためである。
    1. 同梱の [`scripts/check.sh`](scripts/check.sh) を対象プロジェクトの `scripts/check.sh` にコピーし、そのプロジェクトのチェックのコマンドに書き換える。受け入れテストもテストに含める。Stop hook・CI・`pre-pr-checks` が、このスクリプトを共通で実行する。
-      - `chmod +x scripts/check.sh` で実行権を付け、`git ls-files -s scripts/check.sh` が `100755` になっていることを確認する。実行権がないと、Stop hook は何も表示せずに終了し、CI は Permission denied で失敗する。
+      - `chmod +x scripts/check.sh` で実行権を付ける。実行権がないと、Stop hook は何も表示せずに終了し、CI は Permission denied で失敗する。`git ls-files -s scripts/check.sh` が `100755` になっていることは、`git add` の後に確認する。新しいプロジェクトでは、手順 6 の初期コミットのときに確認する。
       - 2 分を超える遅いチェックは含めず、CI の別 job にする。Stop hook のたびに実行されるためである。
-      - 配置したら一度実行し、現在のコードで合格することを確認する。
+      - チェックのコマンドを書いた場合は、配置したら一度実行し、現在のコードで合格することを確認する。
+      - チェックするコードがまだなく、`scaffold-*` Skill も続けて使わない場合は、例の行を削除して実行権を付け、一度実行して「すべて合格」で終了することを確認する。チェックが 1 つもない状態では「すべて合格」で終了する。実行できないコマンドを書いたままにすると、Stop hook が毎回失敗するためである。チェックのコマンドは、コードとツールを追加した時点で設定する。未設定であることは、完了の報告に書く。
       - 続けて `scaffold-*` Skill で雛形を作成する場合は、例の行を削除し、実行権を付けるところまでを行う。チェックのコマンドは scaffold が stack に合わせて設定するので、合格の確認はその後に行う。チェックが 1 つもない状態では「すべて合格」で終了する。例の行を残すと、チェックするコードがまだないため、scaffold の前に作業を終えたときに Stop hook が失敗する。
-   2. 同梱の [`ci/ci.yml`](ci/ci.yml) を `.github/workflows/ci.yml` にコピーし、言語のセットアップを追加する。job に条件を付けず、全 PR で `scripts/check.sh` と PR タイトルの検査を実行する。
+   2. 同梱の [`ci/ci.yml`](ci/ci.yml) を `.github/workflows/ci.yml` にコピーし、言語のセットアップを追加する。チェックするコードがまだない場合は、言語のセットアップを追加せず、チェックのコマンドを設定するときに追加する。job に条件を付けず、全 PR で `scripts/check.sh` と PR タイトルの検査を実行する。
    3. 同梱の [`REVIEW.template.md`](REVIEW.template.md) を `REVIEW.md` にコピーし、そのプロジェクトで問題になることを埋める（`run-agent-team` の最終チェックや `/code-review` が従う基準）。
-   4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.local.json` にマージする。新しいプロジェクトでは、手順 6 の初期コミットと最初の push を済ませてから行う。`permissions` と `hooks` の配列には要素を追加する。内容は次の 3 つである。
+   4. 最後に、同梱の [`hooks/settings.snippet.json`](hooks/settings.snippet.json) を `.claude/settings.local.json` にマージする。新しいプロジェクトでは、手順 6 の初期コミットと最初の push を済ませてから行う。リモートを作成しない場合は、初期コミットの後に行う。`permissions` と `hooks` の配列には要素を追加する。`//` で始まる説明用のキーはマージしない。内容は次の 3 つである。
       - main への直接 push を拒否する PreToolUse hook
       - Claude が作業を終えようとするたびに `scripts/check.sh` を実行し、失敗したら作業を続けさせる Stop hook
       - deny / ask のルール
@@ -64,7 +65,7 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
      - `scripts/check.sh` が現在のコードで合格することを確認してから、設定ファイルにマージする。合格しない状態で Stop hook を追加すると、毎回失敗して作業が進まないためである。
 
 6. **Git/GitHub をセットアップする**
-   - `git init -b main` → 初期コミット。
+   - `git init -b main` → 初期コミット。`git add` の後に、`git ls-files -s scripts/check.sh` が `100755` になっていることを確認する。
    - リモートを作成する場合は、希望の可視性にする。判断できない場合は private で始めることを推奨し、準備が整ってから公開する。
    - 空のリモートには PR の base になる main がないため、初期コミットだけは main に直接 push する。`gh repo create <名前> --private --source . --remote origin` の後に `git push -u origin main` を実行する。以降は main に直接 push しない。
    - ここで手順 5.4 の設定をマージする。リモートを後で作成する場合も、待たずにマージする。その場合の最初の push や、すでにある別の hook に拒否された push は、書き方を変えて実行せず、ユーザーに実行を依頼する。
@@ -99,10 +100,10 @@ description: 新しいプロジェクト/リポジトリを共通規約で立ち
 - [ ] CLAUDE.md にプレースホルダ（`{{ }}`）が残っていない
 - [ ] `.claude/rules/` に 4 ルール（commit-conventions/license-policy/no-secrets/branching）を配置し、`.claude/rules/` が `.gitignore` に入っている
 - [ ] `hooks/settings.snippet.json` の `permissions` と `hooks`（PreToolUse・Stop）を `.claude/settings.local.json` にマージし、`.claude/settings.json`・`.claude/settings.local.json` が `.gitignore` に入っている
-- [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換えて置き、実行権（`git ls-files -s` で `100755`）を確認し、今のコードで通ることを確認した
-- [ ] `.github/workflows/ci.yml` と `REVIEW.md` を置いた（REVIEW.md のプレースホルダは埋めるか、当てはまらない節を削除した）
+- [ ] `scripts/check.sh` をプロジェクトのチェックのコマンドに書き換えて置き、実行権（`git ls-files -s` で `100755`）を確認し、今のコードで通ることを確認した（チェックするコードがまだない場合は、例の行を削除して「すべて合格」で終了することを確認し、チェックが未設定であることを報告した）
+- [ ] `.github/workflows/ci.yml` と `REVIEW.md` を置いた（REVIEW.md のプレースホルダは埋めるか、当てはまらない節や行を削除した）
 - [ ] `git init` + 初期コミット済み、デフォルトブランチが `main`（リモートを作った場合は、リモートにも `main` がある）
-- [ ] `.env.example` に実値が入っていない / LICENSE 方針を確認した
+- [ ] `.env.example` に実値が入っていない / LICENSE 方針を確認した（作成する条件に当てはまる場合は `LICENSE` を置いた）
 - [ ] public で公開する場合、`repo-publish-security` での点検・適用を実施または案内した（公開しない場合はスキップでよい）
 
 ## 補足
