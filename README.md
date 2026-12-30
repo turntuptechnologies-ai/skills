@@ -135,7 +135,7 @@ Skill は、Claude Code の動作を制御する手段の 1 つで、呼び出�
 | **Hook / deny ルール** | モデルの判断を介さない、確実な自動化・ブロック | `.claude/settings.local.json`（git にコミットしない） |
 | **Subagent** | 別のコンテキストで実行し、結果だけを返す | `.claude/agents/` |
 
-`new-project-init` は、CLAUDE.md、Rules、hook と deny ルール、`scripts/check.sh`、CI、REVIEW.md のテンプレートを新規プロジェクトにまとめて配置します。守る必要があるルールは、指示文ではなく、hook・deny ルール・CI で強制するという方針に基づいています。
+`new-project-init` は、CLAUDE.md、Rules、hook と deny ルール、`scripts/check.sh`、CI、REVIEW.md のテンプレートを新規プロジェクトにまとめて配置します。守らせたい制約は、指示文ではなく、hook・deny ルール・CI で強制するという方針に基づいています。
 
 ### プラグイン同梱 Hook
 
@@ -153,7 +153,7 @@ Skill は、Claude Code の動作を制御する手段の 1 つで、呼び出�
 ## 参考 / References
 
 - [Steering Claude Code: skills, hooks, rules, subagents, and more](https://claude.com/ja/blog/steering-claude-code-skills-hooks-rules-subagents-and-more): 各手段の役割、読み込み方式、使い分けの解説です。このリポジトリの設計方針の基になっています。
-- [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/): 守る必要があるルールを、指示文ではなく hook・deny ルール・CI で強制する考え方の解説です。`new-project-init` と v0.14.0 の変更の基になっています。
+- [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/): 守らせたい制約を、指示文ではなく hook・deny ルール・CI で強制する考え方の解説です。`new-project-init` と v0.14.0 の変更の基になっています。
 
 ## ライセンス / License
 

@@ -73,10 +73,10 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
 6. **品質ゲートを設定する。**
    - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
    - バインディングの有無にかかわらず、先に `pnpm types` を一度実行する。env とランタイムの型がないと typecheck が失敗するためである。
-   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。
    - `biome check` は、ファイルを書き換えずに lint と format を検査する。先に `pnpm format` を一度実行し、書式を揃える。
    - `types` は先頭に置く。`worker-configuration.d.ts` を git にコミットしないため、新しい clone や CI では、型を生成してからでないと typecheck が失敗する。
-   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run types pnpm types
    run lint pnpm lint

@@ -81,10 +81,10 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    `src/test/setup.ts` に `import '@testing-library/jest-dom/vitest';` を置く（`setupFiles` が指すファイルが無いとテストが起動しないため）。
 7. **品質ゲートを設定する。**
    - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
-   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。
    - `biome check` は、ファイルを書き換えずに lint と format を検査する。先に `pnpm check:fix` を一度実行し、雛形の書式を揃える。
    - 雛形のサンプルの画面・画像が lint に違反した場合は、使わないものを削除し、使うものを修正する。ルールを緩めて合格させない。
-   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run check pnpm check
    run typecheck pnpm typecheck

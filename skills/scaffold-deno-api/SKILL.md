@@ -81,8 +81,8 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
 6. **PostgreSQL を起動**（Docker） → `deno task db:generate` → `db:migrate`。
 7. **品質ゲートを設定する。**
    - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
-   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。
-   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run fmt deno task fmt:check
    run lint deno task lint
