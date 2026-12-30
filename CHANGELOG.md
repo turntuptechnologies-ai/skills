@@ -2,6 +2,20 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.16.2] - 2026-12-30
+
+`new-project-init` を空のディレクトリで試験実行し、手順書の文面だけでは進められなかった箇所を修正した。
+
+### Fixed
+
+- `new-project-init` — コードがなく `scaffold-*` も使わない場合に、`scripts/check.sh` の指示を両立できなかった。例の行を削除して「すべて合格」で終了することを確認し、チェックが未設定であることを完了の報告に書く。CI の言語のセットアップも、チェックを設定するときに追加する (#169, #170)
+- `new-project-init` — 実行権の確認（`git ls-files -s` で `100755`）が、`git init` より前の手順にあり実行できなかった。手順 6 の `git add` の後に移した (#169, #170)
+- `new-project-init` — テンプレートのプレースホルダを、手順 1 の確認内容と既定値だけで埋められるようにした。自然言語、Issue の進め方、ライセンスや秘密情報の検査、受け入れテスト・mise・Docker の利用は、指定がなければ聞かずに既定値で進める。当てはまらないセクションや行は削除する (#169, #171, #172)
+- `new-project-init` — LICENSE は private でもライセンスが決まっている場合に作成し、本文は `gh api licenses/<キー> -q .body` で取得する (#169, #171, #172)
+- `new-project-init` — 設定の snippet の `//` で始まる説明用のキーはマージしない。設定ファイルがない場合の作成方法と、新しいプロジェクトでは手順 6 の中でマージすることを明記した (#169, #171, #172)
+- `new-project-init` — Rules と設定の導入手順は、CLAUDE.md の「設定方法」に 1 行で書くことに統一した。完了条件に `README.md` と「設定方法」の記載を追加した (#171, #172)
+- `new-project-init` — 同梱の `scripts/check.sh` と `ci/ci.yml` のコメントを、コピー先でも意味が通る文にした。`scripts/check.sh` の例の行は「例ここから」「例ここまで」で囲んだ。`CLAUDE.template.md` の秘密情報の項目に、固有情報を含めないことを追加した (#171, #172)
+
 ## [0.16.1] - 2026-12-30
 
 Claude Code の Rules を git に含めない方針にし、このリポジトリの日本語文書の文体を整えた。
