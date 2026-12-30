@@ -20,13 +20,13 @@ description: 依存パッケージ・ツールを更新するとき。「依存�
    | Deno | `deno outdated` |
    | Rust | `cargo update --dry-run` |
 
-2. **changelog / リリースノートを読む**: 現在 → 目標の間の全バージョンが対象。major 更新は BREAKING CHANGES を必読。changelog が無い場合は GitHub Releases・タグ間 diff を確認し、確認できた範囲と確認できなかった旨を報告する。
-3. **影響を調べる**: 破壊的変更に挙がっている API・設定・挙動をコードベースで grep し、影響箇所を列挙する（影響なしなら「なし」と報告）。
+2. **changelog / リリースノートを読む。** 現在の版から目標の版までの、全バージョンを対象とする。major 更新では BREAKING CHANGES を必ず読む。changelog がない場合は GitHub Releases・タグ間 diff を確認し、確認できた範囲と確認できなかった旨を報告する。
+3. **影響を調べる。** 破壊的変更に挙がっている API・設定・挙動をコードベースで grep し、影響箇所を列挙する（影響なしなら「なし」と報告）。
 4. **更新する**:
    - patch / minor → 複数まとめて更新してよい
    - **major → 1 パッケージずつ**（壊れたときに切り分けられる単位を保つ）。breaking 対応のコード修正は同じコミットに含める
 5. **pre-pr-checks を実行する**（format / lint / typecheck / test）。
-6. **PR にする**（create-pr）: 下記の報告表と、breaking 対応の内容・更新の目的を本文に書く。
+6. **PR にする（create-pr）。** 下記の報告表と、breaking 対応の内容・更新の目的を本文に書く。
 
 ## 報告フォーマット
 
@@ -45,7 +45,7 @@ description: 依存パッケージ・ツールを更新するとき。「依存�
 
 - **脆弱性起因**（`npm audit` / Dependabot alert 等）の更新は他より優先し、PR 本文に advisory（GHSA/CVE）を記載する。
 - lockfile と依存宣言（package.json / pyproject.toml 等）を矛盾させない。lockfile だけの更新か宣言ごとの更新かを明示する。
-- 更新後に壊れた場合、**すぐバージョンを戻さない**。まず原因（見落とした breaking change）を特定する。対応コストが大きく戻す判断をする場合はユーザーに確認する。
+- 更新後に壊れた場合、**すぐにバージョンを戻さない**。まず原因（見落とした breaking change）を特定する。対応コストが大きく、戻す判断をする場合はユーザーに確認する。
 - 「更新のための更新」をしない。目的を報告に書けない更新は提案に留め、ユーザーに確認する。
 - peer dependency の警告・エンジン要件（Node バージョン等）の変化も breaking として扱う。
 

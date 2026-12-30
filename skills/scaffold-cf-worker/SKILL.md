@@ -20,7 +20,7 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
 
 ## 手順
 
-1. **初期化** — プロジェクトのルートで、手で構成する。`pnpm create cloudflare` は使わない（サブディレクトリに作るので、ルートで動く `scripts/check.sh` から見えない。Hono のテンプレートも `wrangler.jsonc` を使わない構成になっていて、この Skill の手順と合わないため）。
+1. **初期化。** プロジェクトのルートで、ファイルを個別に作成する。`pnpm create cloudflare` は使わない。サブディレクトリに作成されるため、ルートで実行する `scripts/check.sh` の対象にならない。Hono のテンプレートも `wrangler.jsonc` を使わない構成で、この Skill の手順と合わない。
    ```bash
    [ -e package.json ] || pnpm init
    pnpm pkg set type=module      # 無いと vitest.config.ts の読み込みに失敗する
@@ -34,7 +34,7 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
    ```bash
    pnpm add -D @biomejs/biome vitest @cloudflare/vitest-plugin
    ```
-   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.local.json` まで書き換えうるため）。
+   `pnpm exec biome init` で `biome.json` を作成し、次の設定を追加する。.gitignore にある生成物と、new-project-init が配置する `.claude/` と Markdown を検査から除外するためである。除外しないと check が失敗し、`--write` が `.claude/settings.local.json` まで書き換える可能性がある。
    ```json
    {
      "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
@@ -65,20 +65,30 @@ Cloudflare Workers 上のアプリ/API を雛形生成する。
      // バインディングは必要に応じて追加（下記）
    }
    ```
-5. **バインディングを足す**（使うものだけ）— D1・R2・KV・Cron 等の作り方と `wrangler.jsonc` への書き方は `wrangler` / `workers-best-practices` Skill に従う。非機密の設定は `vars`、機密は `wrangler secret put <KEY>` で入れ、`vars` には置かない。必須の機密は、名前だけを `wrangler.jsonc` の `secrets.required` に書く（`.dev.vars` の無い CI でも型が作られるようにするため）。`database_id` 等の実値はプレースホルダにしてコミットしない。足したら `pnpm types` で env の型を作り直す。
-6. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。バインディングの有無にかかわらず、先に `pnpm types` を一度実行しておく（env とランタイムの型が無いと typecheck が落ちるため）。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）先に `pnpm format` を一度実行して書式を揃える。`types` を先頭に置くのは、`worker-configuration.d.ts` を git に入れないので、新しい clone や CI では型を作ってからでないと typecheck が落ちるため。
+5. **バインディングを追加する（使うものだけ）。** D1・R2・KV・Cron 等の作成方法と `wrangler.jsonc` への記述は、`wrangler` / `workers-best-practices` Skill に従う。
+   - 非機密の設定は `vars` に書く。機密は `wrangler secret put <KEY>` で登録し、`vars` には書かない。
+   - 必須の機密は、名前だけを `wrangler.jsonc` の `secrets.required` に書く。`.dev.vars` のない CI でも型を生成できるようにするためである。
+   - `database_id` 等の実値はプレースホルダにし、コミットしない。
+   - 追加したら `pnpm types` で env の型を再生成する。
+6. **品質ゲートを設定する。**
+   - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
+   - バインディングの有無にかかわらず、先に `pnpm types` を一度実行する。env とランタイムの型がないと typecheck が失敗するためである。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。
+   - `biome check` は、ファイルを書き換えずに lint と format を検査する。先に `pnpm format` を一度実行し、書式を揃える。
+   - `types` は先頭に置く。`worker-configuration.d.ts` を git にコミットしないため、新しい clone や CI では、型を生成してからでないと typecheck が失敗する。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run types pnpm types
    run lint pnpm lint
    run typecheck pnpm typecheck
    run test pnpm test
    ```
-7. **動作確認** — `pnpm dev`（wrangler dev）で起動することを確かめる。デプロイは `wrangler deploy`。
+7. **動作確認。** `pnpm dev`（wrangler dev）で起動することを確認する。デプロイは `wrangler deploy`。
 
 ## ルール・コツ
 
 - `compatibility_date` は新規作成時点の日付にする（古い日付のままだと、新しいランタイムの挙動が有効にならないため）。Node 互換が要るなら `nodejs_compat`。
-- テストは `@cloudflare/vitest-plugin` で、Workers ランタイム上で走らせる（Node 上では、バインディングやランタイムの API の挙動が本番と違うため）。そのための `vitest.config.ts` は、入れた版の `@cloudflare/vitest-plugin` のドキュメント（または `workers-best-practices` Skill）に従って書き、`wrangler.jsonc` を指す（設定の書き方が版によって変わるため）。
+- テストは `@cloudflare/vitest-plugin` を使い、Workers ランタイム上で実行する。Node 上では、バインディングやランタイムの API の挙動が本番と異なるためである。`vitest.config.ts` は、インストールした版の `@cloudflare/vitest-plugin` のドキュメント（または `workers-best-practices` Skill）に従って書き、`wrangler.jsonc` を指定する。設定の書き方は版によって変わる。
 
 ## 完了条件
 

@@ -18,7 +18,7 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
 
 ## 手順
 
-1. **初期化** — 空の一時ディレクトリで React テンプレートを作り、プロジェクトのルートへ移す（new-project-init の土台がある場所で直接初期化すると、「not empty」で中止されるため）。
+1. **初期化。** 空の一時ディレクトリで React テンプレートを作成し、プロジェクトのルートへ移動する。new-project-init のファイルがある場所で直接初期化すると、「not empty」で中止されるためである。
    ```bash
    tmp=$(mktemp -d)
    (cd "$tmp" && pnpm dlx wxt@latest init . --template react --pm pnpm)
@@ -40,7 +40,7 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
    ```bash
    pnpm add -D vitest jsdom @biomejs/biome
    ```
-   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.local.json` まで書き換えうるため）。
+   `pnpm exec biome init` で `biome.json` を作成し、次の設定を追加する。.gitignore にある生成物と、new-project-init が配置する `.claude/` と Markdown を検査から除外するためである。除外しないと check が失敗し、`--write` が `.claude/settings.local.json` まで書き換える可能性がある。
    ```json
    {
      "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
@@ -78,13 +78,18 @@ description: ブラウザ拡張機能を新規に作るとき。「拡張機能�
      },
    });
    ```
-6. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）先に `pnpm format` を一度実行して雛形の書式を揃える。雛形のサンプルの画面・画像が lint に掛かったら、使わないものは消し、使うものは直す（ルールを緩めて通さない）。
+6. **品質ゲートを設定する。**
+   - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。
+   - `biome check` は、ファイルを書き換えずに lint と format を検査する。先に `pnpm format` を一度実行し、雛形の書式を揃える。
+   - 雛形のサンプルの画面・画像が lint に違反した場合は、使わないものを削除し、使うものを修正する。ルールを緩めて合格させない。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run lint pnpm lint
    run typecheck pnpm compile
    run test pnpm test
    ```
-7. **動作確認** — `pnpm dev`（Chrome）/ `pnpm dev:firefox` で拡張が起動することを確かめる。
+7. **動作確認。** `pnpm dev`（Chrome）/ `pnpm dev:firefox` で拡張が起動することを確認する。
 
 ## ルール・コツ
 
