@@ -2,6 +2,21 @@
 
 このリポジトリの主な変更を記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従い、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [0.16.3] - 2026-12-30
+
+`new-project-init` が作成する CLAUDE.md から、特定のツールの利用を前提にした記述をなくした。
+
+### Changed
+
+- `new-project-init` — CLAUDE.md の環境の規則を変更した。固定文は「sudo は使わず、apt などでシステムにインストールしない。ユーザー権限で用意できない場合は確認する」とした。mise と Docker は用意の仕方の例とし、ユーザーが指定した場合だけ書く。以前は、mise と Docker の利用が全プロジェクトの CLAUDE.md に入っていた (#174, #175)
+
+### Fixed
+
+- `new-project-init` — 受け入れテストの記述を「ある場合は、それにも合格する」という条件付きの文にした。受け入れテストがないプロジェクトでも、CLAUDE.md が実態と合う (#174, #175)
+- `new-project-init` — リモートを作成しない場合は、ブランチ保護が未設定であることを完了の報告に書く。CLAUDE.md の記述も「リモートで有効にしたブランチ保護」に変更した (#174, #175)
+- `new-project-init` — `tests/acceptance/` の ask ルールは残してよいこと、`mise.toml` と `docker-compose.yaml` はこの Skill では作成しないこと、`REVIEW.md` のプロジェクト固有の項目は指定がなければ削除することを明記した (#174, #175)
+- `new-project-init` — LICENSE の項を箇条書きに分け、完了条件の `scripts/check.sh` の項目を 2 つに分けた。内容は変えていない (#174, #175)
+
 ## [0.16.2] - 2026-12-30
 
 `new-project-init` を空のディレクトリで試験実行し、手順書の文面だけでは進められなかった箇所を修正した。
