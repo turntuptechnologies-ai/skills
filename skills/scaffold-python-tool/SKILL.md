@@ -12,7 +12,7 @@ src レイアウトの Python プロジェクトを雛形生成する。
 - Python **3.12+**、パッケージ管理 **uv**、ビルド **hatchling**
 - レイアウト: **src/**（`src/<pkg>/`）
 - lint/format: **ruff**、型チェック: **mypy（strict）**、テスト: **pytest**（+`pytest-asyncio`）
-- よく足すもの: `click`(CLI) / `pydantic` / `fastapi`+`uvicorn` / `sqlalchemy`(async)+`alembic` / `httpx` / `pyyaml`
+- よく追加するもの: `click`(CLI) / `pydantic` / `fastapi`+`uvicorn` / `sqlalchemy`(async)+`alembic` / `httpx` / `pyyaml`
 
 ## 手順
 
@@ -27,7 +27,7 @@ src レイアウトの Python プロジェクトを雛形生成する。
    uv add sqlalchemy aiosqlite alembic          # DB を使うなら（PostgreSQL は asyncpg）
    uv add --dev ruff mypy pytest pytest-asyncio
    ```
-3. **`pyproject.toml` に設定を足す**
+3. **`pyproject.toml` に設定を追加する**
    ```toml
    [project.scripts]
    <pkg> = "<pkg>.cli:main"        # CLI なら
@@ -47,8 +47,11 @@ src レイアウトの Python プロジェクトを雛形生成する。
    [tool.pytest.ini_options]
    testpaths = ["tests"]
    ```
-4. **ディレクトリ**: `src/<pkg>/`（`cli.py`, `__init__.py` 等）、`tests/`。
-5. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）
+4. **ディレクトリ。** `src/<pkg>/`（`cli.py`, `__init__.py` 等）、`tests/`。
+5. **品質ゲートを設定する。**
+   - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run format uv run ruff format --check .
    run lint uv run ruff check .
@@ -60,7 +63,7 @@ src レイアウトの Python プロジェクトを雛形生成する。
 
 - **mypy は strict 前提**で書く。型注釈を最初から付ける。
 - async コードのテストは `pytest-asyncio`。設定は `asyncio_mode = "auto"` が楽。
-- DB マイグレーションは alembic（`alembic init` → `alembic.ini` の `sqlalchemy.url` を設定/環境変数化）。
+- DB マイグレーションには alembic を使う。`alembic init` の後、`alembic.ini` の `sqlalchemy.url` を設定/環境変数化する。
 - 秘密情報は `.env`＋`python-dotenv` で読む。
 
 ## 完了条件

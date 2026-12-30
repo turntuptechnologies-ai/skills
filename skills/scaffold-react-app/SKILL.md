@@ -19,7 +19,7 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
 
 ## 手順
 
-1. **初期化** — 空の一時ディレクトリで作り、プロジェクトのルートへ移す（new-project-init の土台がある場所で直接初期化すると、何も作られずに終わるか、選ぶ項目によって土台のファイルが消える・上書きされるため）。
+1. **初期化。** 空の一時ディレクトリで作成し、プロジェクトのルートへ移動する。new-project-init のファイルがある場所で直接初期化すると、何も作成されずに終わるか、選ぶ項目によって既存のファイルが削除・上書きされるためである。
    ```bash
    tmp=$(mktemp -d)
    (cd "$tmp" && pnpm create vite@latest . --template react-ts --no-interactive)
@@ -31,12 +31,12 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    cp -Ri "$tmp"/. .                                       # 同名のファイルは確認なしに上書きしない
    pnpm install
    ```
-   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` と `index.html` の `<title>` は一時ディレクトリの名前などになっているので、プロジェクト名に直す。lint は Biome に揃えるので、雛形に別の linter（`oxlint` と `.oxlintrc.json` 等）が入っていれば外す。
+   `cp` が上書きしなかった同名のファイルがあれば、中身を見比べて必要な分だけ取り込む。`package.json` の `name` と `index.html` の `<title>` は一時ディレクトリの名前などになっているので、プロジェクト名に変更する。lint は Biome に揃えるので、雛形に別の linter（`oxlint` と `.oxlintrc.json` 等）が入っていれば外す。
 2. **Tailwind v4 を追加**
    ```bash
    pnpm add tailwindcss @tailwindcss/vite
    ```
-   `vite.config.ts` の plugins に `tailwindcss()` を足し、エントリ CSS に `@import "tailwindcss";`。
+   `vite.config.ts` の plugins に `tailwindcss()` を追加し、エントリ CSS に `@import "tailwindcss";`。
 3. **ルーティング / データ取得（必要に応じて）**
    ```bash
    pnpm add react-router-dom
@@ -47,7 +47,7 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    pnpm add -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @vitest/coverage-v8
    pnpm add -D @biomejs/biome
    ```
-   `pnpm exec biome init` で `biome.json` を作り、次の設定を足す（.gitignore にある生成物と、new-project-init が置く `.claude/` と Markdown を検査から外す。外さないと check が落ち、`--write` が `.claude/settings.local.json` まで書き換えうるため）。
+   `pnpm exec biome init` で `biome.json` を作成し、次の設定を追加する。.gitignore にある生成物と、new-project-init が配置する `.claude/` と Markdown を検査から除外するためである。除外しないと check が失敗し、`--write` が `.claude/settings.local.json` まで書き換える可能性がある。
    ```json
    {
      "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
@@ -79,13 +79,18 @@ Vite ベースの React 19 + TypeScript SPA を雛形生成する。
    });
    ```
    `src/test/setup.ts` に `import '@testing-library/jest-dom/vitest';` を置く（`setupFiles` が指すファイルが無いとテストが起動しないため）。
-7. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）（`biome check` は書き換えずに lint と format を確かめる）先に `pnpm check:fix` を一度実行して雛形の書式を揃える。雛形のサンプルの画面・画像が lint に掛かったら、使わないものは消し、使うものは直す（ルールを緩めて通さない）。
+7. **品質ゲートを設定する。**
+   - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。
+   - `biome check` は、ファイルを書き換えずに lint と format を検査する。先に `pnpm check:fix` を一度実行し、雛形の書式を揃える。
+   - 雛形のサンプルの画面・画像が lint に違反した場合は、使わないものを削除し、使うものを修正する。ルールを緩めて合格させない。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run check pnpm check
    run typecheck pnpm typecheck
    run test pnpm test
    ```
-8. **動作確認** — `pnpm dev` でアプリが起動することを確かめる。
+8. **動作確認。** `pnpm dev` でアプリが起動することを確認する。
 
 ## ルール・コツ
 

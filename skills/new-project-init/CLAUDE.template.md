@@ -40,9 +40,12 @@
 - マージは、変更に責任を持つ人が指示したときだけ行う。
 - 判断の経緯と、その案を選んだ理由は Issue に記録する。コードからは読み取れず、後から同じ議論を繰り返すのを防ぐためである。
 - sudo は使わない。ツールは mise でインストールし、サービスは Docker（`docker-compose.yaml`）で起動する。システムの環境を変更せず、誰のマシンでも同じ環境を再現するためである。sudo は各自の deny ルールでも拒否される。
-- コミットと PR タイトル、ライセンス、秘密情報の扱いは `.claude/rules/` に従う。
-- Claude Code の設定（hook・deny ルール）は git にコミットせず、各自の `.claude/settings.local.json` に記載する。コミットした設定は、pull した全員のマシンでコマンドを実行するためである。全員に適用する必要がある制約は、CI とブランチ保護で保証する。
-  - 設定方法: {{ 例: turntup プラグインの `new-project-init` Skill の `hooks/settings.snippet.json` をマージする }}
+- ブランチ名は `<type>/<説明>` の形式にする。`<type>` には、PR タイトルと揃えるため Conventional Commits の type を使う（例: `feat/login-form`）。
+- コミットメッセージと PR タイトルは Conventional Commits に従う。
+- GPL 系（GPL / AGPL / LGPL）ライセンスの依存ライブラリは追加しない。商用に転用する可能性があるためである。
+- 秘密情報をコードやコミットに含めない。設定は環境変数で扱い、コミットするのは実値を含まない `.env.example` だけにする。
+- Claude Code の設定（hook・deny ルール）と Rules は、git にコミットしない。設定は各自の `.claude/settings.local.json` に記載し、Rules は各自の `.claude/rules/` に配置する。コミットした設定は pull した全員のマシンでコマンドを実行し、コミットした Rules は全員の Claude Code への指示になるためである。全員に適用する必要がある制約は、CI とブランチ保護で保証する。
+  - 設定方法: {{ 例: turntup プラグインの `new-project-init` Skill の `hooks/settings.snippet.json` をマージし、`rules/` を `.claude/rules/` にコピーする }}
 
 ## 言語ルール
 

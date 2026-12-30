@@ -11,10 +11,10 @@ description: リリース作業をするとき。「リリースして」「バ�
 
 ## 手順
 
-依頼が一部だけ（「CHANGELOG 更新して」「バージョン上げて」「タグ切って」等）なら、その作業とそれに要る手順だけを行い、そこで止めて報告する。頼まれていないマージ・タグの push・`gh release create` には進まない（公開した後では取り消しにくいため）。どこまで頼まれているか分からなければ、マージ・タグの push・`gh release create` のうち次に行うものの前に確認する。
+依頼が一部だけ（「CHANGELOG 更新して」「バージョン上げて」「タグ切って」等）なら、その作業とそれに必要な手順だけを行い、そこで止めて報告する。依頼されていないマージ・タグの push・`gh release create` には進まない。公開した後では取り消しにくいためである。依頼の範囲が分からない場合は、マージ・タグの push・`gh release create` のうち、次に行うものの前に確認する。
 
-1. **前回リリースを特定する**: `git describe --tags --abbrev=0`。タグが無ければ初回リリースとして扱い、初期バージョン（`v0.1.0` か `v1.0.0` か）をユーザーに確認する。
-2. **変更を収集する**: `git log <last-tag>..HEAD --oneline`。リリース対象の変更が無ければその旨を報告して終了する。
+1. **前回リリースを特定する。** `git describe --tags --abbrev=0`。タグが無ければ初回リリースとして扱い、初期バージョン（`v0.1.0` か `v1.0.0` か）をユーザーに確認する。
+2. **変更を収集する。** `git log <last-tag>..HEAD --oneline`。リリース対象の変更が無ければその旨を報告して終了する。
 3. **バージョンを判定する**（Conventional Commits から機械的に）:
 
    | 前回タグ以降のコミット | bump |
@@ -24,10 +24,10 @@ description: リリース作業をするとき。「リリースして」「バ�
    | `fix:` / その他のみ | patch |
 
    - `0.x` 系は breaking でも minor に留める慣習があるため、major 相当の変更がある場合はどちらにするかユーザーに確認する。
-4. **バージョンファイルを更新する**: リポジトリ内の全バージョン記載箇所（`package.json` / `pyproject.toml` / `Cargo.toml` / `deno.json` / `.claude-plugin/plugin.json` 等、存在するもの）を grep で洗い出し、**全て新バージョンで一致**させる。
-5. **CHANGELOG.md を更新する**（無ければ [Keep a Changelog](https://keepachangelog.com/) 形式で新規作成）: `## [X.Y.Z] - YYYY-MM-DD` の節に Added / Changed / Fixed で振り分け、PR/Issue 番号を添える。
+4. **バージョンファイルを更新する。** リポジトリ内の全バージョン記載箇所（`package.json` / `pyproject.toml` / `Cargo.toml` / `deno.json` / `.claude-plugin/plugin.json` 等、存在するもの）を grep で洗い出し、**全て新バージョンで一致**させる。
+5. **CHANGELOG.md を更新する（無ければ [Keep a Changelog](https://keepachangelog.com/) 形式で新規作成）。** `## [X.Y.Z] - YYYY-MM-DD` の節に Added / Changed / Fixed で振り分け、PR/Issue 番号を添える。
 6. **リリースする**:
-   - リリースコミット `chore: release vX.Y.Z` を作る。main が保護されていれば PR 経由にし（create-pr）、CI が通ったらマージする。リリースの依頼は、このリリース PR のマージまでを含む（それ以外の PR は、ユーザーが明示的に指示したときだけマージする）
+   - リリースコミット `chore: release vX.Y.Z` を作成する。main が保護されている場合は PR 経由にし（create-pr）、CI に合格したらマージする。リリースの依頼は、このリリース PR のマージまでを含む。それ以外の PR は、ユーザーが明示的に指示したときだけマージする
    - マージ後の main のコミットにタグ `vX.Y.Z` を打って push する（`git tag vX.Y.Z && git push origin vX.Y.Z`）
    - `gh release create vX.Y.Z --title "vX.Y.Z" --notes "<CHANGELOG の該当節>"` で GitHub Release を作成する
 7. **URL を報告する**。
@@ -38,7 +38,7 @@ description: リリース作業をするとき。「リリースして」「バ�
 - バージョンファイルとタグに既に不一致がある場合（タグだけ進んでいる等）は、勝手に整合させず現状を報告して方針を確認する。
 - CHANGELOG には「利用者に見える変化」を書く。内部リファクタは Changed に 1 行で足りる。コミットログの丸写しをしない。
 - CI にリリースワークフロー（tag push トリガーで publish 等）がある場合はそれに従い、手動 publish と二重にしない。ワークフローの有無を `.github/workflows` で確認する。
-- リリース直前に main の CI が green であることを確認する（落ちていたら pr-babysit / 修正が先）。
+- リリース直前に main の CI が green であることを確認する。失敗している場合は、pr-babysit か修正を先に行う。
 
 ## 完了条件
 

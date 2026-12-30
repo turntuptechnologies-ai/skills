@@ -11,8 +11,10 @@ GitHub リポジトリを公開するときに必要なセキュリティ設定�
 
 ## 手順
 
-1. **対象と権限の確認**: `gh repo view --json nameWithOwner,visibility,viewerPermission`。設定変更には admin が必要。admin でなければ点検のみ行い、不足項目を管理者への依頼事項として報告する。
-2. **private → public 切替の場合のみ**: 公開する**前に**、git 履歴を含めて秘密情報（API キー・トークン・内部 URL・個人情報）が無いか確認する。gitleaks 等のツールが使えれば使い、無ければ `git log -p` への代表的パターン（`api[_-]?key` / `token` / `secret` / `password` / `BEGIN .* PRIVATE KEY` 等）の grep と設定ファイルの目視で確認する。検出したら公開を中止し、該当秘密情報のローテーション（無効化・再発行）を先に行う（履歴の書き換えだけでは対策にならない）。
+1. **対象と権限の確認。** `gh repo view --json nameWithOwner,visibility,viewerPermission`。設定変更には admin が必要。admin でなければ点検のみ行い、不足項目を管理者への依頼事項として報告する。
+2. **private から public への切替の場合だけ、公開前に秘密情報を確認する。** 公開する**前に**、git 履歴を含めて秘密情報（API キー・トークン・内部 URL・個人情報）がないかを確認する。
+   - gitleaks 等のツールを使えれば使う。なければ `git log -p` への代表的パターン（`api[_-]?key` / `token` / `secret` / `password` / `BEGIN .* PRIVATE KEY` 等）の grep と、設定ファイルの目視で確認する。
+   - 検出した場合は公開を中止し、該当する秘密情報のローテーション（無効化・再発行）を先に行う。履歴の書き換えだけでは対策にならない。
 3. チェックリスト（下表）の全項目を確認欄の方法（コマンドまたはファイル有無の確認）で点検し、出力フォーマットの表で報告する。
 4. 不足項目の適用可否をユーザーに確認し、了承された項目だけを適用コマンドで設定する。
 5. 適用後、確認コマンドを再実行して反映を検証する。secret scanning を有効化した場合は、既存履歴の走査結果（open なアラートの件数）も確認する: `gh api --paginate "repos/{owner}/{repo}/secret-scanning/alerts?state=open&per_page=100" --jq '.[].number' | wc -l`
@@ -77,7 +79,7 @@ CI を required status check にする場合（#9）の追加 rule（`context` �
   "strict_required_status_checks_policy": false}}
 ```
 
-新規作成ならこれを JSON B の `rules` に含めて POST する。**既存 ruleset への追加は POST を再実行しない**（重複 ruleset ができる）。`gh api repos/{owner}/{repo}/rulesets --jq '.[].id'` で id を取り、rule を足した ruleset 全体を `gh api -X PUT repos/{owner}/{repo}/rulesets/<id> --input -` で送り直す。
+新規作成ならこれを JSON B の `rules` に含めて POST する。**既存 ruleset への追加は POST を再実行しない**（重複 ruleset ができる）。`gh api repos/{owner}/{repo}/rulesets --jq '.[].id'` で id を取り、rule を追加した ruleset 全体を `gh api -X PUT repos/{owner}/{repo}/rulesets/<id> --input -` で送り直す。
 
 ## 出力フォーマット（点検結果）
 
@@ -87,16 +89,21 @@ CI を required status check にする場合（#9）の追加 rule（`context` �
 | デフォルトブランチ保護 ruleset | 基本 | なし | 不足 |
 | Dependabot security updates | 推奨 | disabled | 見送り（単発デモのため） |
 
-判定は OK / 不足 / 見送り（理由付き）/ 対象外（理由付き）の 4 値。適用後は「適用結果」列を足して再掲する。
+判定は OK / 不足 / 見送り（理由付き）/ 対象外（理由付き）の 4 値。適用後は「適用結果」列を追加して再掲する。
 
 ## ルール・コツ
 
-- **点検結果の提示 → ユーザー了承 → 適用**の順を守る。特に ruleset は既存の運用（デフォルトブランチへの直 push 等）を止めるので、黙って適用しない。
+- **点検結果の提示、ユーザーの了承、適用の順を守る。** 特に ruleset は、既存の運用（デフォルトブランチへの直接 push 等）を拒否するため、確認なしに適用しない。
 - JSON B の `required_approving_review_count` は運用に合わせて確認する: 1 人運用（AI エージェントがユーザーの指示でマージする運用を含む）なら 0、複数人レビュー運用なら 1 以上。0 にしても、マージはユーザーが明示的に指示したときだけ行う。
-  - 複数人レビュー運用なら、あわせて次も提案する。`dismiss_stale_reviews_on_push: true`（承認後に積まれたコミットで承認を取り消す）、`.github/workflows/` やリリース設定を CODEOWNERS に入れて `require_code_owner_review: true`、`required_review_thread_resolution: true`（未解決のレビューの会話を残したままマージさせない）、#9 の `strict_required_status_checks_policy: true`（最新の main を取り込んだ状態で CI を通す）。ruleset の `bypass_actors` は空のままにし、管理者も例外にしない。理由: 承認した時点のコードと実際にマージされるコードがずれるのを防ぎ、CI やリリースの設定変更には担当者が目を通すようにするため。
-- #9 の required check にする CI の job は、条件（`if:` やパスの絞り込み）を付けずに全 PR で走らせる。`if:` で飛ばされた job は合格として扱われてチェックをすり抜け、`paths` 等の絞り込みでワークフローごと走らなかった check は保留のまま残ってマージできなくなるため。
+  - 複数人でレビューする運用の場合は、あわせて次も提案する。承認した時点のコードと実際にマージされるコードがずれるのを防ぎ、CI やリリースの設定変更を担当者が確認するようにするためである。
+    - `dismiss_stale_reviews_on_push: true`（承認後に追加されたコミットで承認を取り消す）
+    - `.github/workflows/` やリリース設定を CODEOWNERS に追加し、`require_code_owner_review: true` にする
+    - `required_review_thread_resolution: true`（未解決のレビューの会話が残っている場合はマージさせない）
+    - #9 の `strict_required_status_checks_policy: true`（最新の main を取り込んだ状態で CI に合格させる）
+  - 複数人でレビューする運用の場合、ruleset の `bypass_actors` は空のままにし、管理者も例外にしない。
+- #9 の required check にする CI の job は、条件（`if:` やパスの絞り込み）を付けずに全 PR で実行する。`if:` で飛ばされた job は合格として扱われてチェックをすり抜け、`paths` 等の絞り込みでワークフローごと実行されなかった check は保留のまま残ってマージできなくなるため。
 - 既に classic branch protection（`gh api repos/{owner}/{repo}/branches/<default branch>/protection`）で同等の保護がある場合、ruleset を重ねて作らない。
-- private のままだと有効化できない項目がある（secret scanning 等は private では GitHub Advanced Security 契約が必要）。private → public 切替では「切替 → 直後に適用」の順で進める。
+- private のままでは有効にできない項目がある（secret scanning 等は private では GitHub Advanced Security 契約が必要）。private から public への切替では、切替の直後に適用する。
 - fork や archive 済みリポジトリでは変更できない設定がある。エラーになった項目は対象外として理由を報告する。
 - 新規プロジェクトの立ち上げなら `new-project-init` を先に使い、本 Skill はリポジトリを GitHub に公開する段階で使う（ローカル側の main 保護 hook はあちら、サーバ側の強制はこちら）。
 

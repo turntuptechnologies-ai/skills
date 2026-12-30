@@ -18,14 +18,14 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
 
 ## 手順
 
-1. **初期化** — プロジェクトのルートで `deno init` するか、手で `deno.json` を作る。
-2. **依存を入れる** — `deno add` で入れると、その時点の最新安定版が `deno.json` の `imports` に入る（版をここに書かないのは、古い major に固定されるのを防ぐため）。
+1. **初期化。** プロジェクトのルートで `deno init` を実行するか、`deno.json` を手動で作成する。
+2. **依存をインストールする。** `deno add` を実行すると、その時点の最新安定版が `deno.json` の `imports` に追加される。古い major に固定されるのを防ぐため、ここには版を記載しない。
    ```bash
    deno add npm:hono npm:drizzle-orm npm:drizzle-kit npm:postgres npm:zod jsr:@std/assert jsr:@std/testing
    deno add npm:@hono/zod-openapi npm:@hono/swagger-ui   # OpenAPI を出すなら
    ```
-   サブパス（`drizzle-orm/pg-core`・`drizzle-orm/postgres-js`）の import が解決できなければ、`imports` にそのサブパスの行を同じ版で足す。
-   入れ終えてから `deno.json` に次を足す（`lock.frozen` を先に入れると、`deno add` が lockfile を更新できないため。後から依存を足すときは `deno add --frozen=false`）。`fmt.exclude` は、new-project-init が置く Markdown と `.claude/` を整形の検査から外すため。
+   サブパス（`drizzle-orm/pg-core`・`drizzle-orm/postgres-js`）の import が解決できなければ、`imports` にそのサブパスの行を同じ版で追加する。
+   インストール後に、`deno.json` に次の設定を追加する。`lock.frozen` を先に設定すると、`deno add` が lockfile を更新できないためである。後から依存を追加するときは `deno add --frozen=false` を使う。`fmt.exclude` は、new-project-init が配置する Markdown と `.claude/` を整形の検査から除外する設定である。
    ```jsonc
    {
      "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true },
@@ -79,20 +79,23 @@ Deno ランタイム上に、型付きの REST/JSON API サーバーを雛形生
      validators/        # Zod スキーマ
    ```
 6. **PostgreSQL を起動**（Docker） → `deno task db:generate` → `db:migrate`。
-7. **品質ゲートを埋める** — テストのコマンドはテストが 1 本も無いと失敗で終わるので、先に雛形が動くことを確かめる最小のテストを 1 本置く。new-project-init が置いた `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、通ることを確かめる（CI・Stop hook・`pre-pr-checks` が同じものを呼ぶため。ファイルを書き換える format や終わらない watch を入れると、チェックのたびに変更が混ざったり止まったりする）。`scripts/check.sh` が無ければ、同じコマンドを直接実行して確かめる。（new-project-init の設定では、`scripts/check.sh` の編集に毎回確認が出る）
+7. **品質ゲートを設定する。**
+   - 最初に、雛形が動作することを確認する最小のテストを 1 本追加する。テストが 1 本もないと、テストのコマンドが失敗で終了するためである。
+   - `scripts/check.sh` がない場合は、下のコマンドを直接実行して確認する。
+   - new-project-init が配置した `scripts/check.sh` の例の行を、次のコマンドに置き換えて実行し、合格することを確認する。new-project-init の設定がある場合は、`scripts/check.sh` を編集するたびに確認が表示される。CI・Stop hook・`pre-pr-checks` も同じスクリプトを実行する。ファイルを書き換える format や終了しない watch は含めない。チェックのたびに変更が混ざったり、処理が止まったりするためである。
    ```bash
    run fmt deno task fmt:check
    run lint deno task lint
    run check deno task check
    run test deno task test
    ```
-8. **動作確認** — `deno task dev` で起動することを確かめる。
+8. **動作確認。** `deno task dev` で起動することを確認する。
 
 ## ルール・コツ
 
 - **Deno の permissions は最小限を明示する**（`--allow-net --allow-env --allow-read` など）。広い権限を避ける。
 - **`strict` + `noUncheckedIndexedAccess`** を有効に。型を最初から付ける。
-- **テスト規約**: 単体は `*_test.ts`、DB/外部を含む統合は `*_integration_test.ts`。task で切り分ける。
+- テスト規約: 単体は `*_test.ts`、DB/外部を含む統合は `*_integration_test.ts`。task で切り分ける。
 - DB スキーマ変更は `db:generate`（マイグレーション生成）→ レビュー → `db:migrate`。`db:push` は開発時のみ。
 - 機密（`DATABASE_URL` 等）は環境変数（`.env`＋`--env`）。コミットは `.env.example` のみ（→ no-secrets ルール）。
 - OpenAPI ドキュメントが要るなら `@hono/zod-openapi` でスキーマ駆動にし、`@hono/swagger-ui` で配信する。

@@ -7,3 +7,5 @@ node_modules/
 # Claude Code の設定は配らない（各自が .claude/settings.local.json を使う）
 .claude/settings.json
 .claude/settings.local.json
+# Claude Code の Rules も配らない（文体の規約は docs/STYLE.md に置く）
+.claude/rules/
