@@ -12,9 +12,10 @@ run() {
   if "$@"; then echo "    ok"; else failed+=("$name"); fi
 }
 
-# --- プロジェクトに合わせて書き換える（例は Node/TS。format は書き込まない版を使う。
+# --- ここに、チェックを「run <名前> <コマンド>」の形で 1 行ずつ書く。format は書き込まない版を使う。
 #     受け入れテスト（tests/acceptance/）がある場合は test に含める。
-#     チェックするコードがまだない場合は、下の 4 行を削除する） ---
+#     最初から入っている 4 行は Node/TS の例。プロジェクトのコマンドに書き換えるか、
+#     チェックするコードがまだなければ削除する ---
 run format npm run format:check
 run lint npm run lint
 run typecheck npm run typecheck
